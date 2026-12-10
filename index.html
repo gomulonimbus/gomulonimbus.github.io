@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gomulonimbus — Business Data, Content &amp; Catalog Services</title>
-<meta name="description" content="Gomulonimbus provides business data and intelligence reports, content and media production, e-commerce catalog and listing services, and compliance documentation support. Sample first, fixed price, delivered digitally.">
+<title>Gomulonimbus — Products, Business Data, Content &amp; Catalog Services</title>
+<meta name="description" content="Gomulonimbus sells digital products — a deterministic playtest simulator for Roblox games, the GovCon Awards Pack, website security reports, and the BizFeed business-registration data feed — alongside business data, content, and catalog services.">
 <style>
   :root{
     --ink:#17202b; --muted:#54657a; --bg:#f6f8fa; --card:#ffffff;
@@ -25,6 +25,17 @@
   .card{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:22px;}
   .card h3{font-size:1.08rem; margin-bottom:8px;}
   .card p{color:var(--muted); font-size:0.97rem;}
+  .price{font-size:1.15rem; font-weight:700; color:var(--ink); margin:12px 0 10px;}
+  .price span{font-size:0.9rem; font-weight:500; color:var(--muted);}
+  .buy{display:inline-block; background:var(--accent); color:#fff; font-weight:600;
+       padding:9px 18px; border-radius:8px; text-decoration:none; font-size:0.97rem;}
+  .buy:hover{background:var(--accent-dark);}
+  .alt{display:inline-block; margin-left:12px; color:var(--accent-dark); font-weight:600;
+       text-decoration:none; font-size:0.97rem;}
+  .alt:hover{text-decoration:underline;}
+  .note{color:var(--muted); font-size:0.95rem;}
+  .note a{color:var(--accent-dark); font-weight:600; text-decoration:none;}
+  .note a:hover{text-decoration:underline;}
   .steps{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:18px;}
   .step{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px;}
   .step .n{display:inline-block; background:var(--accent); color:#fff; border-radius:50%;
@@ -46,11 +57,53 @@
 <header>
   <div class="wrap">
     <h1>Gomulonimbus</h1>
-    <p class="tag">Business data, content, and catalog services — produced to a documented standard, quoted at a fixed price, and delivered digitally.</p>
+    <p class="tag">Digital products and services — produced to a documented standard, quoted at a fixed price, and delivered digitally.</p>
   </div>
 </header>
 <main>
   <div class="wrap">
+
+    <section>
+      <h2>Products</h2>
+      <p class="lede">Built by Gomulonimbus, sold directly. One-time products are delivered digitally on payment; subscriptions start with an email.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Playtest Harness</h3>
+          <p>A deterministic, agent-readable playtest simulator for Roblox games — built for AI agents and CI, readable by humans. Runs your shipped game code headless under a seeded clock: JSON actions in, full state JSON and rendered frames out, with a parity gate.</p>
+          <p class="price">$79 <span>one-time, per-studio license</span></p>
+          <a class="buy" href="https://buy.stripe.com/6oU3cv1eR8cp4OD9Kb1wY00">Buy — $79</a>
+          <a class="alt" href="https://github.com/gumpshroom/playtest-harness-demo">Free demo</a>
+        </div>
+        <div class="card">
+          <h3>GovCon Awards Pack</h3>
+          <p>Federal prime contract awards cleaned and deduplicated from USAspending bulk data (236,601 awards), plus the recompete cut: contracts expiring in the next 3–18 months. CSV, Excel and SQLite, with a full data dictionary, refreshed monthly.</p>
+          <p class="price">$79 <span>one-time</span></p>
+          <p class="note">Checkout opens shortly — <a href="mailto:gomulonimbus@gmail.com">email us</a> to order today.</p>
+        </div>
+        <div class="card">
+          <h3>Website Security Report</h3>
+          <p>A fixed-scope security check of your public website — TLS, headers and cookies, email &amp; DNS authentication, exposed files, technology fingerprinting, and subdomain surface — delivered as a private report where every finding cites the check, the evidence, and the fix. Optional monitoring re-scans and alerts on changes.</p>
+          <p class="price">$19 <span>per report · monitoring $15/mo</span></p>
+          <p class="note">Checkout opens shortly — <a href="mailto:gomulonimbus@gmail.com">email us</a> to order today.</p>
+        </div>
+        <div class="card">
+          <h3>BizFeed</h3>
+          <p>New-business-registration data as a subscription feed and query API: 34,128 entities across Colorado, Connecticut, Pennsylvania, New York and Florida, normalized into one store and refreshed on a per-state cadence.</p>
+          <p class="price">$49 <span>/ month</span></p>
+          <p class="note">Subscriptions open shortly — <a href="mailto:gomulonimbus@gmail.com">email us</a> to subscribe today.</p>
+        </div>
+        <div class="card">
+          <h3>Build a Roblox Tycoon That Playtests Itself</h3>
+          <p>Our course-in-a-bundle: the lessons, template, and case studies behind a self-playtesting Roblox tycoon — the same factory process that produced the Playtest Harness.</p>
+          <p class="price">$79 <span>one-time</span></p>
+          <p class="note"><strong>Coming soon.</strong></p>
+        </div>
+        <div class="card">
+          <h3>Also from Gomulonimbus</h3>
+          <p><strong>SafeMerge</strong> — duplicate detection and guided merge for Zoho CRM, available on the Zoho Marketplace.</p>
+        </div>
+      </div>
+    </section>
 
     <section>
       <h2>What we do</h2>
