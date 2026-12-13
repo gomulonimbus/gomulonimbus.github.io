@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Use — Board Dependency Map + Critical Path</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1c1c1e; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 1.8rem; }
+  code { background: #f2f2f4; padding: 0.1em 0.3em; border-radius: 3px; }
+  footer { margin-top: 3rem; font-size: 0.9rem; color: #555; }
+</style>
+</head>
+<body>
+<h1>How to Use — Board Dependency Map + Critical Path</h1>
+<p><strong>Publisher:</strong> Gomulonimbus<br>
+<strong>Product:</strong> Board Dependency Map + Critical Path, a monday.com marketplace app<br>
+<strong>Website:</strong> <a href="https://gomulonimbus.github.io">https://gomulonimbus.github.io</a></p>
+
+<h2>What it does</h2>
+<p>Board Dependency Map + Critical Path computes the dependency graph and critical path across linked items on a monday.com board, and flags schedule risk. Dependencies are read from the board's documented link columns; the app never invents a dependency the board does not record. Every critical-path verdict carries the item chain it was computed from and an as-of stamp. The app is read-only on board data — it never edits items, dates, or links.</p>
+
+<h2>Before you start: what your board needs</h2>
+<ul>
+  <li><strong>Recorded dependencies.</strong> Link your items using the board's documented link columns (connect boards / dependency columns). The app reads exactly those recorded links — if a dependency is not recorded on the board, it is not part of the graph.</li>
+  <li><strong>Recorded dates.</strong> Date math uses each item's own recorded dates only. Items without a recorded date are handled as DATE-MISSING (see below), not guessed.</li>
+</ul>
+
+<h2>Install</h2>
+<ol>
+  <li>Open the app's page in the monday.com Marketplace and choose <strong>Install</strong>.</li>
+  <li>Choose the free tier to start, or the paid tier ($14 per account per month, billed through monday.com's native billing).</li>
+  <li>Approve the requested permissions. The app requests read-only access (<code>boards:read</code>, <code>items:read</code>) — it cannot change anything on your boards.</li>
+  <li>Open a board, add the <strong>Board Dependency Map + Critical Path</strong> board view, and the computation runs on that board's recorded links and dates.</li>
+</ol>
+
+<h2>Reading the board view</h2>
+<ul>
+  <li><strong>Critical path.</strong> The longest chain of dependent items that determines the board's finish, shown as the explicit item chain it was computed from, with an as-of stamp showing when the verdict was computed.</li>
+  <li><strong>Schedule-risk flags.</strong> Recorded-date conflicts are surfaced — for example, an item whose recorded start falls before a dependency's recorded end.</li>
+  <li><strong>CYCLE.</strong> If the recorded links form a dependency cycle, the view reports <code>CYCLE</code> and shows the offending item chain. The cycle is never silently broken or hidden: fix the recorded links on the board (remove or re-point the link that closes the loop) and the computation will proceed.</li>
+  <li><strong>DATE-MISSING.</strong> An item with no recorded date is stamped <code>DATE-MISSING</code> and excluded from the critical path. The exclusion is visible in the board view, so you can see exactly which items are not counted and why. Add the item's dates on the board to bring it into the path.</li>
+</ul>
+
+<h2>Plans</h2>
+<ul>
+  <li><strong>Free tier ($0):</strong> install the app and run critical-path computations on your boards.</li>
+  <li><strong>Paid tier ($14 per account per month):</strong> the full app for the account, billed through monday.com's native billing.</li>
+</ul>
+
+<h2>Support</h2>
+<p>Questions or problems: <a href="mailto:gomulonimbus@gmail.com">gomulonimbus@gmail.com</a></p>
+
+<footer>Board Dependency Map + Critical Path — a Gomulonimbus app for monday.com. See also the <a href="privacy.html">Privacy Policy</a> and <a href="terms.html">Terms of Use</a>.</footer>
+</body>
+</html>

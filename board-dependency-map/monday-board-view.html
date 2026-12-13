@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Dependency Map + Critical Path</title>
+<!--
+  Board Dependency Map + Critical Path — monday.com Board View (external hosting build).
+
+  ONE static page. No server, no API token, no secrets.
+  - Inside monday: loads the monday SDK, reads the current board's items
+    through monday.api (documented GraphQL only, read-only), computes the
+    dependency graph + critical path in the browser, and renders the verdict.
+  - Outside monday (no SDK context): renders the staged fixture boards in
+    read-only DEMO mode with a visible DEMO DATA stamp — the marketplace
+    screenshot/demo surface.
+
+  The compute core between the CP_CORE markers is a verbatim client-side
+  port of the S2/S3 build (src/graph.js, src/view.js, and the parse layer
+  of src/monday-ingest.js). Fixture proof: proof.js in the build workdir
+  byte-compares this port's verdicts against the original Node build on
+  the S3 staged fixtures.
+-->
+<script src="https://cdn.jsdelivr.net/npm/monday-sdk-js/dist/main.js"></script>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 16px; background: #f6f7fb; color: #1c1f3a; }
+  header.app { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  header.app h1 { font-size: 18px; margin: 0; }
+  .sub { color: #676879; font-size: 12px; }
+  .demo-banner { display: none; background: #ffcb00; color: #1c1f3a; font-weight: 700; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; letter-spacing: .04em; }
+  body.demo .demo-banner { display: block; }
+  .card { background: #fff; border: 1px solid #e6e9f2; border-radius: 10px; padding: 16px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .card h2 { font-size: 15px; margin: 0 0 4px; }
+  .asof { color: #676879; font-size: 12px; margin-bottom: 10px; }
+  .stamp { position: absolute; top: 12px; right: -34px; transform: rotate(35deg); background: #e2445c; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 40px; letter-spacing: .08em; display: none; }
+  body.demo .stamp { display: block; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+  .badge.ok { background: #00c875; color: #fff; }
+  .badge.cycle { background: #e2445c; color: #fff; }
+  .chain { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .node { background: #eef1fd; border: 1px solid #c3c8ee; border-radius: 8px; padding: 6px 10px; font-size: 13px; }
+  .node b { color: #5038d5; }
+  .arrow { color: #9a9fb8; font-weight: 700; }
+  .total { font-size: 13px; margin: 6px 0; }
+  .total b { font-size: 15px; }
+  .excl, .risk { font-size: 13px; margin: 4px 0; }
+  .excl .tag, .risk .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 4px; margin-right: 6px; }
+  .excl .tag { background: #fdab3d; color: #1c1f3a; }
+  .risk .tag { background: #e2445c; color: #fff; }
+  pre.text { background: #f6f7fb; border: 1px solid #e6e9f2; border-radius: 8px; padding: 10px; font-size: 12px; white-space: pre-wrap; margin: 10px 0 0; }
+  .err { background: #fbe9ec; border: 1px solid #e2445c; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; display: none; }
+</style>
+</head>
+<body>
+<header class="app">
+  <h1>Board Dependency Map + Critical Path</h1>
+  <span class="sub">Read-only. Dependencies are computed only from the link columns your board records — nothing is inferred, and this view never edits your board.</span>
+</header>
+<div class="demo-banner">DEMO DATA — staged fixture boards shown because this page is open outside monday. No live board is being read.</div>
+<div class="err" id="err"></div>
+<main id="boards"><p class="sub">Loading…</p></main>
+
+<script>
+/*__CP_CORE_BEGIN__*/
+/*
+ * Compute core — verbatim client-side port of the S2/S3 build:
+ *   src/graph.js         (dependency graph, cycle detection, critical path)
+ *   src/view.js          (view model + plain-text rendering)
+ *   src/monday-ingest.js (documented GraphQL queries + column parsing)
+ * Discipline: dependencies come only from recorded link columns; a cycle
+ * is reported as a CYCLE verdict carrying the offending chain, never
+ * silently broken; an item with no recorded date is stamped DATE-MISSING
+ * and excluded from the path, with the exclusion visible; every verdict
+ * carries its item chain and an as-of stamp. Pure functions over
+ * normalized items: { id, name, links, start, end }.
+ */
+var DAY_MS = 24 * 60 * 60 * 1000;
+
+function durationDays(item) {
+  var s = Date.parse(item.start);
+  var e = Date.parse(item.end);
+  if (Number.isNaN(s) || Number.isNaN(e)) return null;
+  return Math.max(1, Math.round((e - s) / DAY_MS) + 1);
+}
+
+function byId(a, b) {
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+function buildGraph(items) {
+  var nodes = new Map();
+  var sorted = items.slice().sort(byId);
+  for (var i = 0; i < sorted.length; i++) {
+    var item = sorted[i];
+    nodes.set(item.id, {
+      id: item.id,
+      name: item.name,
+      start: item.start || null,
+      end: item.end || null,
+      dateMissing: !(item.start && item.end),
+      duration: item.start && item.end ? durationDays(item) : null,
+      dependsOn: [],
+      dependents: []
+    });
+  }
+  var dangling = [];
+  nodes.forEach(function (node) {
+    var raw = null;
+    for (var j = 0; j < items.length; j++) { if (items[j].id === node.id) { raw = items[j]; break; } }
+    var deps = Array.from(new Set(raw.links)).sort();
+    for (var k = 0; k < deps.length; k++) {
+      var depId = deps[k];
+      if (nodes.has(depId)) {
+        node.dependsOn.push(depId);
+        nodes.get(depId).dependents.push(node.id);
+      } else {
+        dangling.push({ from: node.id, to: depId });
+      }
+    }
+  });
+  return { nodes: nodes, dangling: dangling };
+}
+
+function findCycle(nodes) {
+  var WHITE = 0, GRAY = 1, BLACK = 2;
+  var color = new Map();
+  nodes.forEach(function (_, id) { color.set(id, WHITE); });
+  var stack = [];
+  var cycle = null;
+
+  function dfs(id) {
+    color.set(id, GRAY);
+    stack.push(id);
+    var deps = nodes.get(id).dependsOn;
+    for (var i = 0; i < deps.length; i++) {
+      if (cycle) return;
+      var dep = deps[i];
+      if (color.get(dep) === GRAY) {
+        cycle = stack.slice(stack.indexOf(dep)).concat(dep);
+        return;
+      }
+      if (color.get(dep) === WHITE) dfs(dep);
+    }
+    stack.pop();
+    color.set(id, BLACK);
+  }
+
+  var ids = Array.from(nodes.keys()).sort();
+  for (var n = 0; n < ids.length; n++) {
+    if (cycle) break;
+    if (color.get(ids[n]) === WHITE) dfs(ids[n]);
+  }
+  return cycle;
+}
+
+function computeVerdict(items, asOf) {
+  var built = buildGraph(items);
+  var nodes = built.nodes;
+  var dangling = built.dangling;
+
+  var exclusions = Array.from(nodes.values())
+    .filter(function (n) { return n.dateMissing; })
+    .sort(byId)
+    .map(function (n) { return { id: n.id, name: n.name, stamp: 'DATE-MISSING' }; });
+
+  var cycle = findCycle(nodes);
+  if (cycle) {
+    return {
+      status: 'CYCLE',
+      asOf: asOf,
+      chain: [],
+      totalDurationDays: null,
+      cycle: cycle,
+      cycleNames: cycle.map(function (id) { return nodes.get(id).name; }),
+      exclusions: exclusions,
+      riskFlags: [{ flag: 'CYCLE', detail: 'Dependency cycle: ' + cycle.join(' -> ') }],
+      danglingLinks: dangling
+    };
+  }
+
+  var dated = new Set(Array.from(nodes.values()).filter(function (n) { return !n.dateMissing; }).map(function (n) { return n.id; }));
+  var memo = new Map();
+  function longestEndingAt(id) {
+    if (memo.has(id)) return memo.get(id);
+    var node = nodes.get(id);
+    var best = { chain: [id], total: node.duration };
+    for (var i = 0; i < node.dependsOn.length; i++) {
+      var dep = node.dependsOn[i];
+      if (!dated.has(dep)) continue;
+      var sub = longestEndingAt(dep);
+      var total = sub.total + node.duration;
+      if (total > best.total || (total === best.total && sub.chain.join() < best.chain.join())) {
+        best = { chain: sub.chain.concat(id), total: total };
+      }
+    }
+    memo.set(id, best);
+    return best;
+  }
+
+  var bestOverall = { chain: [], total: 0 };
+  var datedIds = Array.from(dated).sort();
+  for (var m = 0; m < datedIds.length; m++) {
+    var r = longestEndingAt(datedIds[m]);
+    if (r.total > bestOverall.total
+        || (r.total === bestOverall.total && r.chain.join() < bestOverall.chain.join())) {
+      bestOverall = r;
+    }
+  }
+
+  var riskFlags = [];
+  var sortedNodes = Array.from(nodes.values()).sort(byId);
+  for (var q = 0; q < sortedNodes.length; q++) {
+    var node2 = sortedNodes[q];
+    if (node2.dateMissing) continue;
+    var depEnds = node2.dependsOn
+      .filter(function (d) { return dated.has(d); })
+      .map(function (d) { return nodes.get(d).end; })
+      .sort();
+    if (depEnds.length && node2.start < depEnds[depEnds.length - 1]) {
+      riskFlags.push({
+        id: node2.id,
+        flag: 'STARTS-BEFORE-DEPENDENCY-ENDS',
+        detail: (node2.name || node2.id) + ' starts ' + node2.start + ' before a dependency ends ' + depEnds[depEnds.length - 1]
+      });
+    }
+  }
+  if (dangling.length) {
+    riskFlags.push({
+      flag: 'DANGLING-LINK',
+      detail: dangling.length + ' recorded link(s) point to items outside this board set'
+    });
+  }
+
+  return {
+    status: 'OK',
+    asOf: asOf,
+    chain: bestOverall.chain,
+    chainNames: bestOverall.chain.map(function (id) { return nodes.get(id).name; }),
+    totalDurationDays: bestOverall.total,
+    cycle: null,
+    exclusions: exclusions,
+    riskFlags: riskFlags,
+    danglingLinks: dangling
+  };
+}
+
+/* --- view model + plain-text rendering (port of src/view.js) --- */
+function toViewModel(verdict, boardName) {
+  return {
+    board: boardName || null,
+    asOf: verdict.asOf,
+    status: verdict.status,
+    criticalPath: verdict.status === 'OK'
+      ? {
+          chain: verdict.chain,
+          chainNames: verdict.chainNames,
+          totalDurationDays: verdict.totalDurationDays
+        }
+      : null,
+    cycle: verdict.status === 'CYCLE'
+      ? { chain: verdict.cycle, chainNames: verdict.cycleNames }
+      : null,
+    exclusions: verdict.exclusions.map(function (e) {
+      return { id: e.id, name: e.name, stamp: 'DATE-MISSING' };
+    }),
+    riskFlags: verdict.riskFlags
+  };
+}
+
+function renderText(vm) {
+  var lines = [];
+  lines.push('Critical path — ' + (vm.board || 'board') + ' (as of ' + vm.asOf + ')');
+  if (vm.status === 'CYCLE') {
+    lines.push('CYCLE: ' + vm.cycle.chain.join(' -> '));
+  } else if (vm.criticalPath && vm.criticalPath.chain.length) {
+    lines.push(
+      'Path (' + vm.criticalPath.totalDurationDays + 'd): '
+      + vm.criticalPath.chainNames.map(function (n, i) { return vm.criticalPath.chain[i] + ' ' + n; }).join(' -> ')
+    );
+  } else {
+    lines.push('Path: (no dated items)');
+  }
+  vm.exclusions.forEach(function (e) { lines.push('EXCLUDED ' + e.id + ' ' + e.name + ': DATE-MISSING'); });
+  vm.riskFlags.forEach(function (f) { lines.push('RISK ' + f.flag + ': ' + f.detail); });
+  return lines.join('\n');
+}
+
+/* --- ingest parsing (port of src/monday-ingest.js) ---
+ * Documented monday.com GraphQL API only; read-only queries. The browser
+ * build issues them through monday.api (the apps-framework session), so
+ * no API token exists anywhere in this page. */
+var BOARD_QUERY = 'query ($boardId: ID!) {\n'
+  + '  boards(ids: [$boardId]) {\n'
+  + '    id\n'
+  + '    name\n'
+  + '    columns { id title type settings_str }\n'
+  + '  }\n'
+  + '}';
+
+var ITEMS_QUERY = 'query ($boardId: ID!, $cursor: String) {\n'
+  + '  boards(ids: [$boardId]) {\n'
+  + '    items_page(limit: 100, cursor: $cursor) {\n'
+  + '      cursor\n'
+  + '      items {\n'
+  + '        id\n'
+  + '        name\n'
+  + '        board { id }\n'
+  + '        column_values {\n'
+  + '          id\n'
+  + '          type\n'
+  + '          text\n'
+  + '          value\n'
+  + '          ... on BoardRelationValue { linked_item_ids linked_items { id } }\n'
+  + '          ... on DependencyValue { linked_item_ids linked_items { id } }\n'
+  + '          ... on DateValue { date }\n'
+  + '          ... on TimelineValue { from to }\n'
+  + '        }\n'
+  + '      }\n'
+  + '    }\n'
+  + '  }\n'
+  + '}';
+
+var LINK_COLUMN_TYPES = new Set(['board_relation', 'dependency', 'connect_boards', 'mirror']);
+var DATE_COLUMN_TYPES = new Set(['date', 'timeline']);
+
+function safeParse(valueJson, key) {
+  if (!valueJson) return null;
+  try {
+    var v = JSON.parse(valueJson);
+    return v && v[key] ? String(v[key]) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function parseItemColumns(item) {
+  var links = [];
+  var start = null;
+  var end = null;
+  var cvs = item.column_values || [];
+  for (var i = 0; i < cvs.length; i++) {
+    var cv = cvs[i];
+    if (LINK_COLUMN_TYPES.has(cv.type)) {
+      var ids = cv.linked_item_ids
+        || (cv.linked_items || []).map(function (li) { return li.id; })
+        || [];
+      for (var j = 0; j < ids.length; j++) links.push(String(ids[j]));
+    } else if (cv.type === 'date') {
+      var d = cv.date || safeParse(cv.value, 'date');
+      if (d) { start = d; end = d; }
+    } else if (cv.type === 'timeline') {
+      var from = cv.from || safeParse(cv.value, 'from');
+      var to = cv.to || safeParse(cv.value, 'to');
+      if (from) start = from;
+      if (to) end = to;
+    }
+  }
+  return { id: String(item.id), name: item.name || '', links: links, start: start, end: end };
+}
+
+var MondayCP = {
+  durationDays: durationDays,
+  buildGraph: buildGraph,
+  findCycle: findCycle,
+  computeVerdict: computeVerdict,
+  toViewModel: toViewModel,
+  renderText: renderText,
+  parseItemColumns: parseItemColumns,
+  BOARD_QUERY: BOARD_QUERY,
+  ITEMS_QUERY: ITEMS_QUERY,
+  LINK_COLUMN_TYPES: LINK_COLUMN_TYPES,
+  DATE_COLUMN_TYPES: DATE_COLUMN_TYPES
+};
+if (typeof module !== 'undefined' && module.exports) { module.exports = MondayCP; }
+if (typeof window !== 'undefined') { window.MondayCP = MondayCP; }
+/*__CP_CORE_END__*/
+</script>
+
+<script type="application/json" id="cp-fixture">
+{"asOf":"2026-12-13T12:00:00Z","linearChain":[{"end":"2026-01-09","id":"1","links":[],"name":"Design","start":"2026-01-05"},{"end":"2026-01-23","id":"2","links":["1"],"name":"Build","start":"2026-01-12"},{"end":"2026-01-27","id":"3","links":["2"],"name":"Ship","start":"2026-01-26"},{"end":"2026-01-06","id":"4","links":[],"name":"Side quest","start":"2026-01-05"}],"branchingMerge":[{"end":"2026-04-03","id":"30","links":[],"name":"Root","start":"2026-04-01"},{"end":"2026-04-08","id":"31","links":["30"],"name":"BranchA","start":"2026-04-04"},{"end":"2026-04-10","id":"32","links":["30"],"name":"BranchB","start":"2026-04-04"},{"end":"2026-04-14","id":"33","links":["31","32"],"name":"Merge","start":"2026-04-11"}],"cycle":[{"end":"2026-02-03","id":"10","links":["12"],"name":"Alpha","start":"2026-02-02"},{"end":"2026-02-05","id":"11","links":["10"],"name":"Beta","start":"2026-02-04"},{"end":"2026-02-07","id":"12","links":["11"],"name":"Gamma","start":"2026-02-06"}],"missingDate":[{"end":"2026-03-03","id":"20","links":[],"name":"Kickoff","start":"2026-03-02"},{"end":null,"id":"21","links":["20"],"name":"Undated task","start":null},{"end":"2026-03-10","id":"22","links":["21"],"name":"Launch","start":"2026-03-09"}]}
+</script>
+
+<script>
+(function () {
+  var CP = window.MondayCP;
+  var main = document.getElementById('boards');
+  var errBox = document.getElementById('err');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function chainHtml(chain, chainNames) {
+    return '<div class="chain">' + chain.map(function (id, i) {
+      return (i ? '<span class="arrow">&rarr;</span>' : '')
+        + '<span class="node"><b>' + esc(id) + '</b> ' + esc(chainNames[i]) + '</span>';
+    }).join('') + '</div>';
+  }
+
+  function cardHtml(vm) {
+    var h = '<section class="card"><div class="stamp">DEMO DATA</div>';
+    h += '<h2>' + esc(vm.board || 'Board') + ' '
+      + '<span class="badge ' + (vm.status === 'CYCLE' ? 'cycle' : 'ok') + '">' + esc(vm.status) + '</span></h2>';
+    h += '<div class="asof">as of ' + esc(vm.asOf) + '</div>';
+    if (vm.status === 'CYCLE' && vm.cycle) {
+      h += '<div class="total"><b>Dependency cycle</b> — reported, never silently broken:</div>';
+      h += chainHtml(vm.cycle.chain, vm.cycle.chainNames);
+    } else if (vm.criticalPath && vm.criticalPath.chain.length) {
+      h += '<div class="total">Critical path total: <b>' + vm.criticalPath.totalDurationDays + ' days</b> (recorded dates only)</div>';
+      h += chainHtml(vm.criticalPath.chain, vm.criticalPath.chainNames);
+    } else {
+      h += '<div class="total">No dated items on this board — no critical path can be computed.</div>';
+    }
+    vm.exclusions.forEach(function (e) {
+      h += '<p class="excl"><span class="tag">DATE-MISSING</span>Excluded: <b>' + esc(e.id) + '</b> ' + esc(e.name) + ' — no recorded date, excluded from the path.</p>';
+    });
+    vm.riskFlags.forEach(function (f) {
+      h += '<p class="risk"><span class="tag">RISK</span><b>' + esc(f.flag) + '</b>: ' + esc(f.detail) + '</p>';
+    });
+    h += '<pre class="text">' + esc(CP.renderText(vm)) + '</pre>';
+    h += '</section>';
+    return h;
+  }
+
+  function renderBoards(boards) {
+    main.innerHTML = boards.map(function (b) {
+      return cardHtml(CP.toViewModel(CP.computeVerdict(b.items, b.asOf), b.name));
+    }).join('');
+  }
+
+  function renderDemo() {
+    document.body.classList.add('demo');
+    var fixture = JSON.parse(document.getElementById('cp-fixture').textContent);
+    renderBoards([
+      { name: 'Staged Board - Linear Chain', items: fixture.linearChain, asOf: fixture.asOf },
+      { name: 'Staged Board - Branching Merge', items: fixture.branchingMerge, asOf: fixture.asOf },
+      { name: 'Staged Board - Dependency Cycle', items: fixture.cycle, asOf: fixture.asOf },
+      { name: 'Staged Board - Missing Date', items: fixture.missingDate, asOf: fixture.asOf }
+    ]);
+  }
+
+  function showError(msg) {
+    errBox.textContent = msg;
+    errBox.style.display = 'block';
+  }
+
+  /* Live mode: inside monday, the SDK supplies the board context and an
+   * authenticated session for monday.api — still no token in this page. */
+  function fetchAllItems(monday, boardId) {
+    var items = [];
+    function page(cursor) {
+      return monday.api(CP.ITEMS_QUERY, { variables: { boardId: String(boardId), cursor: cursor || null } })
+        .then(function (res) {
+          var p = res.data.boards[0].items_page;
+          p.items.forEach(function (raw) { items.push(CP.parseItemColumns(raw)); });
+          return p.cursor ? page(p.cursor) : items;
+        });
+    }
+    return page(null);
+  }
+
+  function tryLive() {
+    if (typeof window.mondaySdk !== 'function') { renderDemo(); return; }
+    var monday = window.mondaySdk();
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (!settled) { settled = true; renderDemo(); }
+    }, 3000);
+    monday.get('context').then(function (res) {
+      var ctx = (res && res.data) || {};
+      var boardId = ctx.boardId || ctx.board_id;
+      if (!boardId) throw new Error('no board in context');
+      return Promise.all([
+        monday.api(CP.BOARD_QUERY, { variables: { boardId: String(boardId) } }),
+        fetchAllItems(monday, boardId)
+      ]).then(function (r) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        var boardName = r[0].data.boards[0].name;
+        renderBoards([{ name: boardName, items: r[1], asOf: new Date().toISOString() }]);
+        monday.listen('context', function () { tryLiveRefresh(monday); });
+      });
+    }).catch(function () {
+      if (!settled) { settled = true; clearTimeout(timer); renderDemo(); }
+    });
+
+    function tryLiveRefresh(m) {
+      m.get('context').then(function (res) {
+        var ctx = (res && res.data) || {};
+        var boardId = ctx.boardId || ctx.board_id;
+        if (!boardId) return;
+        return Promise.all([
+          m.api(CP.BOARD_QUERY, { variables: { boardId: String(boardId) } }),
+          fetchAllItems(m, boardId)
+        ]).then(function (r) {
+          renderBoards([{ name: r[0].data.boards[0].name, items: r[1], asOf: new Date().toISOString() }]);
+        });
+      }).catch(function () { /* keep the last good render */ });
+    }
+  }
+
+  try {
+    tryLive();
+  } catch (e) {
+    showError('Live monday session unavailable; showing demo data instead.');
+    renderDemo();
+  }
+})();
+</script>
+</body>
+</html>
