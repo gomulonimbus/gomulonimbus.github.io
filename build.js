@@ -67,6 +67,22 @@
  *    geometry, so reversibility is exact through the clamped
  *    windows too.
  *
+ * V9 changes (the director's live verification of v8 at 2-3x zoom):
+ * 5. FINISHED MEANS ABSENT. V8's clamp assumed the browser can
+ *    scroll to the computed maxScrollY, but at some zoom levels the
+ *    reachable max scrollY sits a pixel or two BELOW it (sub-pixel
+ *    document heights, zoom rounding), so a bottom-clamped window
+ *    stranded at p ~ 0.998: its chrome had faded to ~1% opacity but
+ *    was still painted — very faint badge pills visible at zoom.
+ *    Progress now SNAPS to exactly 1 in the last 2px of the scroll
+ *    range (or whenever raw progress exceeds 0.995), and at p = 1
+ *    the box, its handles, and its badge are display:none — removed
+ *    from rendering, not faded to near-zero. The snap zone is the
+ *    last ~2px of travel, sub-perceptual at any normal scroll
+ *    speed, and the snap is a pure function of scrollY + geometry,
+ *    so scrolling back out of the zone restores the pre-snap state
+ *    exactly.
+ *
  * The driver is SCROLL, not the pointer and not a clock (the site
  * owner's standing direction, in the Apple product-page manner): each
  * element's build progress p is a deterministic function of scrollY
@@ -251,13 +267,28 @@
     }
   }
 
+  // V9 snap thresholds (header item 5).
+  var SNAP_P = 0.995;
+  var SNAP_PX = 2;
+
   function progressOf(m, sy) {
     if (m.aboveFold) return 1;
     // Position-anchored window (clamped in measure()): p runs 0 -> 1
     // over [startY, startY + travel]; at maxScrollY every element
     // whose window was clamped reads exactly 1.
     if (!(m.travel > 0)) return sy >= m.startY ? 1 : 0;
-    return clamp((sy - m.startY) / m.travel, 0, 1);
+    var p = clamp((sy - m.startY) / m.travel, 0, 1);
+    // V9 snap (header item 5): the browser's reachable max scrollY
+    // can sit a pixel or two below the computed maxScrollY, which
+    // would strand a bottom-clamped window at p ~ 0.998 with its
+    // chrome faded to ~1% but still painted. Within the last 2px of
+    // the scroll range — or past raw p = 0.995 in any window —
+    // progress IS 1. The zone is the last ~2px of travel, so the
+    // snap is sub-perceptual at normal scroll speeds; and it stays
+    // a pure function of scrollY + geometry, so scrolling back out
+    // of the zone restores the pre-snap state exactly.
+    if (p < 1 && (p > SNAP_P || sy >= maxScrollY - SNAP_PX)) p = 1;
+    return p;
   }
 
   /* ================= the box layer =================================
@@ -298,16 +329,27 @@
     return box;
   }
 
+  // V9 (header item 5): a finished (or not-yet-started) element's
+  // chrome is ABSENT — the box, every corner handle, and the badge
+  // are each display:none, not opacity 0, so nothing of the overlay
+  // remains painted at any zoom.
+  function hideChrome(m) {
+    if (!m.box) return;
+    m.box.style.display = "none";
+    m.badge.style.display = "none";
+    for (var i = 0; i < m.handles.length; i++) m.handles[i].style.display = "none";
+  }
+
   function applyState(m) {
     var p = m.p;
     if (p >= 1) {
       if (m.el.style.opacity) m.el.style.opacity = "";
-      if (m.box) m.box.style.display = "none";
+      hideChrome(m);
       return;
     }
     if (p <= 0) {
       m.el.style.opacity = "0";
-      if (m.box) m.box.style.display = "none";
+      hideChrome(m);
       return;
     }
     // Fresh rect, not the measured one: the box must sit where the
@@ -341,7 +383,12 @@
     // fades over the last stretch.
     var ca = 1 - clamp((p - FADE_START) / (1 - FADE_START), 0, 1);
     box.style.borderColor = "rgba(" + BLUE + "," + ca.toFixed(3) + ")";
-    for (var i = 0; i < m.handles.length; i++) m.handles[i].style.opacity = ca.toFixed(3);
+    for (var i = 0; i < m.handles.length; i++) {
+      // Clear the display:none hideChrome() set at p = 1 / p = 0, so
+      // scrolling back into the build restores the handle exactly.
+      m.handles[i].style.display = "";
+      m.handles[i].style.opacity = ca.toFixed(3);
+    }
     m.badge.style.opacity = ca.toFixed(3);
     m.badge.style.display = bw > 0.5 ? "block" : "none";
     var bt = Math.round(bw) + " × " + Math.round(bh);
@@ -408,6 +455,20 @@
         vh: vp.vh,
         maxScrollY: Math.round(maxScrollY),
         boxesInLayer: layer.childNodes ? layer.childNodes.length : layer.children.length,
+        // Raw display of each managed element's chrome nodes,
+        // parallel to items ("" = stylesheet default; null when no
+        // box was ever created). Kept OUT of items so the item
+        // snapshots the harness has compared since v7 keep their
+        // exact shape. The v9 harness reads this to prove finished
+        // chrome is display:none, not merely faded.
+        chrome: managed.map(function (m) {
+          if (!m.box) return null;
+          return {
+            box: m.box.style.display || "",
+            badge: m.badge.style.display || "",
+            handles: m.handles.map(function (h) { return h.style.display || ""; }),
+          };
+        }),
         items: managed.map(function (m) {
           var t = m.box ? /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(m.box.style.transform || "") : null;
           return {
