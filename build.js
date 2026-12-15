@@ -49,6 +49,24 @@
  *    of the four diagonal variants: the box spawns 0x0 at that corner
  *    and the far corner drags diagonally to the opposite corner.
  *
+ * V8 changes (the director's live scroll verification of v7):
+ * 4. BOTTOM ELEMENTS FINISH. V7's window needed a full 0.7 viewport
+ *    of scroll travel after an element's start, but the document
+ *    runs out of scroll before that for anything within ~0.7
+ *    viewport of the bottom — at maximum scroll the Contact heading
+ *    and the footer sat stuck mid-build (grey boxes, badges up) and
+ *    the page bottom was never pristine. Each window is now clamped
+ *    to the scroll range that exists for it: the window's end is
+ *    capped at maxScrollY, its travel compressed to what remains,
+ *    with a floor of 0.25 viewport heights — when less than the
+ *    floor remains (or the natural start sits at/past maxScrollY),
+ *    the window is pulled back so the full phase sequence still
+ *    runs and completes exactly AT maxScrollY. At maxScrollY every
+ *    managed element is p = 1, no exceptions. Mid-page windows are
+ *    untouched, and the clamp is a pure function of scrollY +
+ *    geometry, so reversibility is exact through the clamped
+ *    windows too.
+ *
  * The driver is SCROLL, not the pointer and not a clock (the site
  * owner's standing direction, in the Apple product-page manner): each
  * element's build progress p is a deterministic function of scrollY
@@ -145,6 +163,8 @@
    * the fold line means it is never build-managed at all. */
 
   var managed = [];
+  // The document's total scrollable range, recomputed in measure().
+  var maxScrollY = 0;
 
   function addManaged(el, kind, opts) {
     if (!el) return null;
@@ -155,6 +175,7 @@
       dir: d.dir, sx: d.sx, sy: d.sy,
       aboveFold: false,
       docTop: 0, w: 0, h: 0,
+      startY: 0, travel: 0,
       box: null, fill: null, handles: null, badge: null, badgeText: "",
     };
     managed.push(m);
@@ -178,12 +199,26 @@
     }
   }
 
+  // One element's build window, clamped to the scroll range that
+  // exists (the v8 fix — see the header). The natural window starts
+  // when the element's top reaches the viewport's bottom edge and
+  // runs a full 0.7 viewport heights. If that end would fall past
+  // maxScrollY, the end is capped AT maxScrollY and the travel is
+  // compressed to what remains — but never below a floor of 0.25
+  // viewport heights: when less than the floor remains (including a
+  // natural start at or past maxScrollY), the window is pulled back
+  // so the full phase sequence still runs inside the scroll range
+  // and completes exactly at maxScrollY.
+  var FULL_TRAVEL_VH = 0.7;
+  var MIN_TRAVEL_VH = 0.25;
+
   function measure() {
     refreshVp();
     var sy = vp.sy;
-    for (var i = 0; i < managed.length; i++) {
-      var m = managed[i];
-      var r = m.el.getBoundingClientRect();
+    var i, m, r;
+    for (i = 0; i < managed.length; i++) {
+      m = managed[i];
+      r = m.el.getBoundingClientRect();
       m.docTop = r.top + sy;
       m.w = r.width;
       m.h = r.height;
@@ -191,13 +226,38 @@
       // viewport. Such elements render built, always: no window.
       m.aboveFold = m.docTop < vp.vh;
     }
+    // Total scrollable range: the document's own height where the
+    // browser reports it, floored by the lowest managed element's
+    // bottom (the footer is the last thing on the page).
+    var docH = 0;
+    var de = document.documentElement, bd = document.body;
+    if (de) docH = Math.max(docH, de.scrollHeight || 0, de.offsetHeight || 0);
+    if (bd) docH = Math.max(docH, bd.scrollHeight || 0, bd.offsetHeight || 0);
+    for (i = 0; i < managed.length; i++) docH = Math.max(docH, managed[i].docTop + managed[i].h);
+    maxScrollY = Math.max(0, docH - vp.vh);
+    var full = FULL_TRAVEL_VH * vp.vh;
+    var floor = Math.min(full, MIN_TRAVEL_VH * vp.vh);
+    for (i = 0; i < managed.length; i++) {
+      m = managed[i];
+      var start = m.docTop + m.stagger - vp.vh;
+      var travel = full;
+      if (start + travel > maxScrollY) {
+        travel = Math.min(full, Math.max(floor, maxScrollY - start));
+        if (travel > maxScrollY) travel = maxScrollY;
+        start = maxScrollY - travel;
+      }
+      m.startY = start;
+      m.travel = travel;
+    }
   }
 
-  function progressOf(m, sy, vh) {
+  function progressOf(m, sy) {
     if (m.aboveFold) return 1;
-    // Position-anchored window: p runs 0 -> 1 while the element's top
-    // travels from the viewport's bottom edge up 0.7 viewport heights.
-    return clamp((sy + vh - (m.docTop + m.stagger)) / (0.7 * vh), 0, 1);
+    // Position-anchored window (clamped in measure()): p runs 0 -> 1
+    // over [startY, startY + travel]; at maxScrollY every element
+    // whose window was clamped reads exactly 1.
+    if (!(m.travel > 0)) return sy >= m.startY ? 1 : 0;
+    return clamp((sy - m.startY) / m.travel, 0, 1);
   }
 
   /* ================= the box layer =================================
@@ -299,7 +359,7 @@
     refreshVp();
     for (var i = 0; i < managed.length; i++) {
       var m = managed[i];
-      m.p = progressOf(m, vp.sy, vp.vh);
+      m.p = progressOf(m, vp.sy);
       applyState(m);
     }
   }
@@ -346,6 +406,7 @@
       return {
         scrollY: vp.sy,
         vh: vp.vh,
+        maxScrollY: Math.round(maxScrollY),
         boxesInLayer: layer.childNodes ? layer.childNodes.length : layer.children.length,
         items: managed.map(function (m) {
           var t = m.box ? /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(m.box.style.transform || "") : null;
@@ -354,6 +415,8 @@
             dir: m.dir,
             aboveFold: m.aboveFold,
             docTop: Math.round(m.docTop),
+            startY: Math.round(m.startY),
+            travel: Math.round(m.travel),
             p: m.p,
             opacity: m.el.style.opacity || "",
             box: m.box && m.box.style.display !== "none" ? {
