@@ -1,11 +1,15 @@
 :root {
-  --bg: #0e1116;
-  --surface: #161b22;
-  --surface-border: #262d38;
-  --text: #e8ecf1;
-  --muted: #9aa7b4;
+  --bg: #0d1015;
+  --surface: #151a21;
+  --surface-raised: #1a212b;
+  --surface-border: #232b36;
+  --surface-border-strong: #2e3947;
+  --text: #eaeef4;
+  --muted: #98a4b3;
+  --faint: #6b7889;
   --accent: #6cb6ff;
   --max: 68rem;
+  --ease-snap: cubic-bezier(0.22, 0.9, 0.26, 1);
 }
 
 * { box-sizing: border-box; }
@@ -20,7 +24,10 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+
+::selection { background: rgba(108, 182, 255, 0.28); }
 
 #swarm {
   position: fixed;
@@ -36,91 +43,169 @@ body {
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 1.5rem;
 }
 
+/* ---------- header ---------- */
+
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   border-bottom: 1px solid var(--surface-border);
-  background: rgba(14, 17, 22, 0.85);
+  background: rgba(13, 16, 21, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 0.9rem;
-  padding-bottom: 0.9rem;
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
 }
 
 .brand {
   color: var(--text);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.02em;
+  font-weight: 650;
+  font-size: 1.02rem;
+  letter-spacing: 0.01em;
   text-decoration: none;
 }
+
+.brand:hover, .brand:focus-visible { color: var(--accent); }
+
+.site-nav { display: flex; gap: 1.75rem; }
 
 .site-nav a {
   color: var(--muted);
   text-decoration: none;
-  margin-left: 1.5rem;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.15rem 0;
+  border-bottom: 1px solid transparent;
+  transition: color 160ms var(--ease-snap), border-color 160ms var(--ease-snap);
 }
 
-.site-nav a:hover, .site-nav a:focus { color: var(--accent); }
+.site-nav a:hover, .site-nav a:focus-visible {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
 
-.hero { padding: 4.5rem 0 2.5rem; }
+a:focus-visible, .brand:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---------- hero ---------- */
+
+.hero { padding: 5.25rem 0 3rem; }
 
 .hero h1 {
-  font-size: 2.6rem;
-  line-height: 1.15;
-  margin: 0 0 1rem;
-  letter-spacing: -0.01em;
+  font-size: 2.9rem;
+  font-weight: 700;
+  line-height: 1.08;
+  margin: 0;
+  letter-spacing: -0.022em;
+}
+
+.hero-rule {
+  height: 2px;
+  width: 4.5rem;
+  margin: 1.4rem 0 1.5rem;
+  background: var(--accent);
+  border-radius: 1px;
+  transform-origin: left center;
 }
 
 .tagline {
-  font-size: 1.25rem;
+  font-size: 1.28rem;
   line-height: 1.5;
+  font-weight: 450;
   color: var(--text);
-  max-width: 42rem;
+  max-width: 40rem;
   margin: 0 0 1rem;
 }
 
-.hero-sub { color: var(--muted); max-width: 42rem; margin: 0; }
+.hero-sub { color: var(--muted); max-width: 40rem; margin: 0; }
+
+/* ---------- sections ---------- */
 
 h2 {
-  font-size: 1.5rem;
-  margin: 0 0 1.25rem;
-  letter-spacing: -0.01em;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  margin: 0 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
 }
 
-.projects, .about, .contact { padding: 2.5rem 0; }
+h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--surface-border);
+  transform-origin: left center;
+}
+
+.projects, .about, .contact { padding: 2.75rem 0; }
+
+.projects { padding-top: 1.5rem; }
+
+/* ---------- cards ---------- */
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .card {
-  background: var(--surface);
+  position: relative;
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
   border: 1px solid var(--surface-border);
-  border-radius: 0.6rem;
-  padding: 1.4rem 1.5rem;
+  border-radius: 0.75rem;
+  padding: 1.5rem 1.6rem 1.6rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  transition: transform 200ms var(--ease-snap), border-color 200ms var(--ease-snap),
+              box-shadow 200ms var(--ease-snap);
 }
 
-.card h3 { font-size: 1.12rem; margin: 0 0 0.25rem; line-height: 1.35; }
+.card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.1rem;
+  right: 1.1rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(108, 182, 255, 0.35), transparent);
+  opacity: 0;
+  transition: opacity 200ms var(--ease-snap);
+}
+
+.card:hover, .card:focus-within {
+  transform: translateY(-3px);
+  border-color: var(--surface-border-strong);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 14px 30px rgba(0, 0, 0, 0.28);
+}
+
+.card:hover::before, .card:focus-within::before { opacity: 1; }
+
+.card h3 { font-size: 1.1rem; font-weight: 650; margin: 0 0 0.3rem; line-height: 1.35; letter-spacing: -0.008em; }
 
 .card-kind {
   color: var(--accent);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.8rem;
 }
 
-.card p { color: var(--muted); margin: 0 0 1rem; font-size: 0.97rem; }
+.card p { color: var(--muted); margin: 0 0 1.1rem; font-size: 0.96rem; line-height: 1.62; }
 
 .tags {
   list-style: none;
@@ -132,26 +217,238 @@ h2 {
 }
 
 .tags li {
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--surface-border);
   border-radius: 999px;
-  padding: 0.1rem 0.6rem;
-  font-size: 0.78rem;
+  padding: 0.12rem 0.6rem;
+  font-size: 0.76rem;
   color: var(--muted);
+  transition: color 160ms var(--ease-snap), border-color 160ms var(--ease-snap);
 }
 
-.about p, .contact p { color: var(--muted); max-width: 44rem; }
+.card:hover .tags li { color: #b7c2cf; border-color: var(--surface-border-strong); }
 
-a { color: var(--accent); }
+/* ---------- about / contact / footer ---------- */
+
+.about p, .contact p { color: var(--muted); max-width: 43rem; margin: 0; }
+
+.contact p { font-size: 1.05rem; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+.contact a { text-decoration: none; border-bottom: 1px solid rgba(108, 182, 255, 0.4); transition: border-color 160ms var(--ease-snap); }
+.contact a:hover, .contact a:focus-visible { border-bottom-color: var(--accent); }
 
 .site-footer {
   border-top: 1px solid var(--surface-border);
-  padding: 1.25rem 0 2rem;
-  color: var(--muted);
-  font-size: 0.9rem;
+  margin-top: 1.5rem;
+  padding: 1.4rem 0 2.25rem;
+  color: var(--faint);
+  font-size: 0.88rem;
+  letter-spacing: 0.01em;
 }
 
+.site-footer p { margin: 0; }
+
+/* ---------- building-itself entrance ----------
+   Every pre-animation state below is scoped under html.building, a class
+   that exists ONLY when swarm.js adds it at runtime. With JS off the class
+   is never added and the finished page renders immediately. */
+
+@keyframes assemble {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes assemble-left {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes assemble-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes draw-x {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+html.building .rv {
+  opacity: 0;
+}
+
+html.building .rv.in {
+  opacity: 1;
+  animation: assemble 560ms var(--ease-snap) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+html.building .rv-l.in {
+  animation-name: assemble-left;
+}
+
+html.building .rv-r.in {
+  animation-name: assemble-right;
+}
+
+html.building .site-header.rv {
+  animation: none;
+}
+
+html.building .site-header.rv.in {
+  animation: drop-in 420ms var(--ease-snap) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+html.building .hero-rule.rv {
+  transform: scaleX(0);
+}
+
+html.building .hero-rule.rv.in {
+  transform: scaleX(1);
+  animation: draw-x 620ms var(--ease-snap) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+html.building h2.rv::after {
+  transform: scaleX(0);
+}
+
+html.building h2.rv.in::after {
+  transform: scaleX(1);
+  transition: transform 700ms var(--ease-snap);
+  transition-delay: calc(var(--d, 0ms) + 120ms);
+}
+
+/* ---------- v3: clickable cards + detail pages ---------- */
+
+a.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-cta {
+  color: var(--accent) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0 !important;
+}
+
+.card-cta .arr {
+  display: inline-block;
+  transition: transform 180ms var(--ease-snap);
+}
+
+.card-link:hover .card-cta .arr, .card-link:focus-visible .card-cta .arr {
+  transform: translateX(3px);
+}
+
+.card-link:hover h3, .card-link:focus-visible h3 { color: var(--accent); }
+.card h3 { transition: color 160ms var(--ease-snap); }
+
+.back-row { padding-top: 2rem; margin: 0; }
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  border-bottom: 1px solid transparent;
+  transition: color 160ms var(--ease-snap), border-color 160ms var(--ease-snap);
+}
+
+.back-link:hover, .back-link:focus-visible {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.hero.detail-hero { padding-top: 2.25rem; }
+
+.detail { padding-bottom: 2.75rem; }
+
+.detail h2 { margin-top: 2.75rem; }
+.detail h2:first-child { margin-top: 0; }
+
+.detail p {
+  color: var(--muted);
+  max-width: 43rem;
+  margin: 0 0 1rem;
+}
+
+.detail p strong, .detail li strong { color: var(--text); font-weight: 600; }
+
+.detail ul, .detail ol {
+  color: var(--muted);
+  max-width: 43rem;
+  margin: 0 0 1rem;
+  padding-left: 1.3rem;
+}
+
+.detail li { margin-bottom: 0.55rem; line-height: 1.62; }
+.detail li:last-child { margin-bottom: 0; }
+
+.detail ul.facts { padding-left: 0; }
+
+.facts {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 1rem;
+  max-width: 43rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.facts li {
+  background: linear-gradient(180deg, var(--surface-raised), var(--surface));
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
+  margin: 0;
+}
+
+.facts b {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.facts span { font-size: 0.85rem; line-height: 1.45; display: block; }
+
+/* ---------- responsive ---------- */
+
 @media (max-width: 40rem) {
-  .hero { padding: 3rem 0 2rem; }
-  .hero h1 { font-size: 2rem; }
-  .tagline { font-size: 1.1rem; }
+  .wrap { padding: 0 1.1rem; }
+  .hero { padding: 3.5rem 0 2.25rem; }
+  .hero h1 { font-size: 2.15rem; }
+  .tagline { font-size: 1.12rem; }
+  .site-nav { gap: 1.1rem; }
+  .grid { gap: 1.1rem; }
+  .card { padding: 1.3rem 1.3rem 1.4rem; }
+}
+
+/* Reduced motion: no entrance, no transitions — the finished page, still.
+   (The swarm script also refuses to run under this preference.) */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html.building .rv { opacity: 1; }
+  html.building .hero-rule.rv, html.building h2.rv::after { transform: none; }
 }
