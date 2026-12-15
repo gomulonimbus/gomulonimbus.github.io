@@ -5,6 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eric Yang — Gomulonimbus · Project Portfolio</title>
 <meta name="description" content="Project portfolio of Eric Yang (Gomulonimbus): AI agent systems, sports prediction-market analytics, automated content channels, and small software tools.">
+<script>
+/* Entrance arming — runs synchronously during parse, before first paint,
+   so the unbuilt state exists in the very first painted frame. (The old
+   mechanism let the deferred swarm.js apply it, which lost the race with
+   the browser's first paint and showed the finished page throughout.)
+   Without JS this never runs and the finished page renders immediately.
+   Reduced-motion and coarse-pointer visitors are excluded here, so they
+   never see the unbuilt state either. Failsafe: if the deferred swarm.js
+   never takes over, the class is removed again and the page appears. */
+(function () {
+  var ok = false;
+  try {
+    ok = !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+         window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  } catch (e) { ok = false; }
+  if (!ok) return;
+  document.documentElement.classList.add("building");
+  window.__buildArmed = true;
+  window.setTimeout(function () {
+    if (!window.__buildTaken) document.documentElement.classList.remove("building");
+  }, 3500);
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
