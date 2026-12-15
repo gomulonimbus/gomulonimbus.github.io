@@ -5,10 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Agent Systems — Eric Yang · Gomulonimbus</title>
 <meta name="description" content="A personal multi-agent operation: one director coordinating specialized agents and scheduled automation across four machines, with pre-registered kill tests, sealed forecasts, peer-review gates, and deterministic health checks.">
+<script>
+/* Pre-paint arming for the scroll-driven box build (build.js): hide
+   the managed elements until build.js applies the true scroll state,
+   so no first frame shows the finished page. Only arms when the
+   effect will run; the fallback timer restores the plain page if
+   build.js fails to load. */
+(function () {
+  try {
+    var ok = window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+      window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    if (!ok) return;
+    var d = document.documentElement;
+    d.classList.add("bx");
+    setTimeout(function () { if (!window.__bxLive) d.classList.remove("bx"); }, 1600);
+  } catch (e) {}
+})();
+</script>
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<canvas id="swarm" aria-hidden="true"></canvas>
 
 <header class="site-header">
   <div class="wrap header-inner">
@@ -121,6 +137,6 @@
   </div>
 </footer>
 
-<script src="../swarm.js" defer></script>
+<script src="../build.js" defer></script>
 </body>
 </html>
