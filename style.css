@@ -420,6 +420,164 @@ a.card-link {
 
 .facts span { font-size: 0.85rem; line-height: 1.45; display: block; }
 
+/* ---------- v11 rewrite: flows, timelines, callouts, diagrams ---------- */
+
+/* Step flow: an ordered list rendered as connected steps. Each li is
+   build-managed individually by build.js (main li), so steps build
+   one after another as they scroll into view. */
+.flow {
+  list-style: none;
+  counter-reset: flow-step;
+  max-width: 43rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.flow li {
+  counter-increment: flow-step;
+  position: relative;
+  margin: 0;
+  padding: 0 0 1.35rem 3.1rem;
+  line-height: 1.62;
+}
+
+.flow li::before {
+  content: counter(flow-step);
+  position: absolute;
+  left: 0;
+  top: 0.05rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 1px solid var(--surface-border-strong);
+  background: var(--surface-raised);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.flow li::after {
+  content: "";
+  position: absolute;
+  left: 0.95rem;
+  top: 2.25rem;
+  bottom: 0.15rem;
+  width: 1px;
+  background: var(--surface-border);
+}
+
+.flow li:last-child { padding-bottom: 0.25rem; }
+.flow li:last-child::after { display: none; }
+
+/* Timeline: a vertical line with dated/milestone entries. */
+.timeline {
+  list-style: none;
+  max-width: 43rem;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.timeline li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 1.3rem 2rem;
+  line-height: 1.62;
+}
+
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: 0.31rem;
+  top: 0.52rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(108, 182, 255, 0.15);
+}
+
+.timeline li::after {
+  content: "";
+  position: absolute;
+  left: 0.58rem;
+  top: 1.35rem;
+  bottom: 0;
+  width: 1px;
+  background: var(--surface-border);
+}
+
+.timeline li:last-child { padding-bottom: 0.25rem; }
+.timeline li:last-child::after { display: none; }
+
+.timeline .t-when {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 0.15rem;
+}
+
+/* Callout: a single paragraph pulled out of the flow. Managed by
+   build.js as a main p block. */
+.callout {
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, rgba(108, 182, 255, 0.07), rgba(108, 182, 255, 0.015) 65%, transparent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 1rem 1.25rem 1rem 1.2rem;
+  color: var(--text) !important;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  max-width: 43rem;
+  margin: 0 0 1.25rem !important;
+}
+
+/* Diagram panel: a figure carrying the .card surface so build.js
+   manages it as one block; the SVG inside scales to the panel. */
+figure.diagram {
+  margin: 0 0 1.5rem;
+  max-width: 46rem;
+  cursor: default;
+}
+
+figure.diagram:hover, figure.diagram:focus-within {
+  transform: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+figure.diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+figure.diagram figcaption {
+  color: var(--faint);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-top: 0.9rem;
+}
+
+svg .svg-node { fill: var(--surface); stroke: var(--surface-border-strong); }
+svg .svg-node-accent { fill: rgba(108, 182, 255, 0.08); stroke: var(--accent); }
+svg .svg-label { fill: var(--text); font: 600 12.5px -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .svg-sub { fill: var(--muted); font: 400 10.5px -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .svg-tiny { fill: var(--faint); font: 600 9px -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0.08em; }
+svg .svg-arrow { stroke: var(--faint); stroke-width: 1.2; fill: none; }
+svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+svg .svg-curve { stroke: var(--accent); stroke-width: 2; fill: none; }
+svg .svg-dash { stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 4 4; fill: none; }
+svg .svg-dot { fill: var(--accent); }
+svg .svg-gate { fill: rgba(108, 182, 255, 0.1); stroke: var(--accent); }
+
+/* Versus: two cards side by side (uses .grid + .card). */
+.versus .card h3 { font-size: 1rem; }
+.versus .card.win { border-color: rgba(108, 182, 255, 0.45); }
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 40rem) {

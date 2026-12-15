@@ -37,7 +37,7 @@
  *    style.css no longer covers hero content either.
  * 2. BUILDS START LATER, EACH AT ITS OWN PLACE. Every below-fold
  *    element's progress is anchored to its own document position:
- *    p = clamp((scrollY + vh - (docTop + stagger)) / 0.7vh) — the
+ *    p = clamp((scrollY + vh - (docTop + stagger)) / travel) — the
  *    element builds as its top travels up through the viewport, and
  *    an element far down the page has no build state at all until
  *    scrolling reaches it. There is no global page timeline.
@@ -82,6 +82,23 @@
  *    speed, and the snap is a pure function of scrollY + geometry,
  *    so scrolling back out of the zone restores the pre-snap state
  *    exactly.
+ *
+ * V10 changes (the site owner's live review of v9 on a detail page,
+ * 2026-12-14):
+ * 6. BUILDS RUN FASTER — BOTTOM-QUARTER BAND ONLY. At the v7-v9
+ *    travel of 0.7 viewport heights, several elements were mid-
+ *    build at once and their grey placeholder boxes covered over
+ *    half the screen mid-scroll. The travel is now 0.28 viewport
+ *    heights: an element completes its whole drag/hold/materialize
+ *    sequence within roughly the bottom quarter of the viewport,
+ *    so at any scroll position the in-build band is about that
+ *    quarter and at most one row of elements is mid-build at once.
+ *    The band binds the TRAVEL, not the element height — a block
+ *    taller than the band still shows its full-height box while it
+ *    builds; it just finishes within the same short scroll run.
+ *    The v8 clamp and the v9 snap are unchanged: the 0.25vh floor
+ *    still guarantees bottom windows their phase sequence, and at
+ *    maxScrollY every element is still p = 1 with chrome absent.
  *
  * The driver is SCROLL, not the pointer and not a clock (the site
  * owner's standing direction, in the Apple product-page manner): each
@@ -218,14 +235,15 @@
   // One element's build window, clamped to the scroll range that
   // exists (the v8 fix — see the header). The natural window starts
   // when the element's top reaches the viewport's bottom edge and
-  // runs a full 0.7 viewport heights. If that end would fall past
+  // runs a full 0.28 viewport heights (the v10 pacing — see the
+  // header). If that end would fall past
   // maxScrollY, the end is capped AT maxScrollY and the travel is
   // compressed to what remains — but never below a floor of 0.25
   // viewport heights: when less than the floor remains (including a
   // natural start at or past maxScrollY), the window is pulled back
   // so the full phase sequence still runs inside the scroll range
   // and completes exactly at maxScrollY.
-  var FULL_TRAVEL_VH = 0.7;
+  var FULL_TRAVEL_VH = 0.28;
   var MIN_TRAVEL_VH = 0.25;
 
   function measure() {
