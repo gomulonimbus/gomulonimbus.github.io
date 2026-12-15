@@ -38,6 +38,15 @@ body {
   pointer-events: none;
 }
 
+/* Scroll-scrubbed build (swarm.js): on the index, the hero sits in a
+   .hero-pin wrapper whose height swarm.js extends by 0.6 viewport
+   heights; the hero sticks under the header while scroll scrubs its
+   build, then releases. Only for motion-OK fine-pointer visitors —
+   everyone else, and no-JS, gets the plain static page. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-pin > .hero { position: sticky; }
+}
+
 .site-header, main, .site-footer { position: relative; z-index: 1; }
 
 .wrap {
@@ -250,180 +259,6 @@ a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset:
 
 .site-footer p { margin: 0; }
 
-/* ---------- building-itself entrance ----------
-   The unbuilt state must exist BEFORE first paint, so it cannot wait for
-   the deferred swarm.js: an inline script in <head> adds `building` to
-   <html> synchronously during parse (only for motion-OK, fine-pointer
-   visitors). With JS off the class never exists and the finished page
-   renders immediately. The pre-states below hang directly on the real
-   selectors, so the first painted frame is already unbuilt; swarm.js
-   then adds `.in` to each element to run its assembly animation. At the
-   end of the hero choreography swarm.js swaps any still-unbuilt element
-   to `.ub` (the same pre-state, no longer scoped to `building`) before
-   removing `building`, so below-fold sections stay unbuilt until they
-   are scrolled into view. */
-
-@keyframes assemble-card {
-  from { opacity: 0; transform: translateY(48px) scale(0.94); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes assemble-card-l {
-  from { opacity: 0; transform: translate(-56px, 40px) scale(0.94); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes assemble-card-r {
-  from { opacity: 0; transform: translate(56px, 40px) scale(0.94); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes rise-in {
-  from { opacity: 0; transform: translateY(22px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes rise-hero {
-  from { opacity: 0; transform: translateY(30px) scale(0.98); }
-  to   { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes drop-in {
-  from { opacity: 0; transform: translateY(-100%); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes draw-x {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
-}
-
-@keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-/* --- unbuilt (pre-animation) states --- */
-
-html.building .site-header, .site-header.ub {
-  opacity: 0;
-  transform: translateY(-100%);
-}
-
-html.building .hero h1, .hero h1.ub {
-  opacity: 0;
-  transform: translateY(30px) scale(0.98);
-}
-
-html.building .hero-rule, .hero-rule.ub { transform: scaleX(0); }
-
-html.building .hero .tagline, .hero .tagline.ub,
-html.building .hero .hero-sub, .hero .hero-sub.ub {
-  opacity: 0;
-  transform: translateY(22px);
-}
-
-html.building h2, h2.ub { opacity: 0; }
-
-html.building h2::after, h2.ub::after { transform: scaleX(0); }
-
-html.building .card, .card.ub {
-  opacity: 0;
-  transform: translateY(48px) scale(0.94);
-}
-
-html.building .grid .card:nth-child(3n+1), .grid .card.ub:nth-child(3n+1) {
-  transform: translate(-56px, 40px) scale(0.94);
-}
-
-html.building .grid .card:nth-child(3n), .grid .card.ub:nth-child(3n) {
-  transform: translate(56px, 40px) scale(0.94);
-}
-
-html.building .about p, .about p.ub,
-html.building .contact p, .contact p.ub,
-html.building .site-footer, .site-footer.ub {
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-/* --- built states: `.in` runs the assembly --- */
-
-html.building .site-header.in, .site-header.ub.in {
-  opacity: 1;
-  transform: translateY(0);
-  animation: drop-in 480ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building .hero h1.in, .hero h1.ub.in {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  animation: rise-hero 620ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building .hero-rule.in, .hero-rule.ub.in {
-  transform: scaleX(1);
-  animation: draw-x 560ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building .hero .tagline.in, .hero .tagline.ub.in,
-html.building .hero .hero-sub.in, .hero .hero-sub.ub.in {
-  opacity: 1;
-  transform: translateY(0);
-  animation: rise-in 560ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building h2.in, h2.ub.in {
-  opacity: 1;
-  animation: fade-in 500ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building h2.in::after, h2.ub.in::after {
-  transform: scaleX(1);
-  transition: transform 700ms var(--ease-snap);
-  transition-delay: calc(var(--d, 0ms) + 120ms);
-}
-
-html.building .card.in, .card.ub.in {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  animation: assemble-card 620ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-html.building .grid .card.in:nth-child(3n+1), .grid .card.ub.in:nth-child(3n+1) {
-  animation-name: assemble-card-l;
-}
-
-html.building .grid .card.in:nth-child(3n), .grid .card.ub.in:nth-child(3n) {
-  animation-name: assemble-card-r;
-}
-
-html.building .about p.in, .about p.ub.in,
-html.building .contact p.in, .contact p.ub.in,
-html.building .site-footer.in, .site-footer.ub.in {
-  opacity: 1;
-  transform: translateY(0);
-  animation: rise-in 560ms var(--ease-snap) backwards;
-  animation-delay: var(--d, 0ms);
-}
-
-/* Fast-forward: a scroll/click during the entrance finishes it at once. */
-html.fin .in {
-  animation-duration: 120ms !important;
-  animation-delay: 0ms !important;
-}
-
-html.fin h2.in::after {
-  transition-duration: 120ms !important;
-  transition-delay: 0ms !important;
-}
-
 /* ---------- v3: clickable cards + detail pages ---------- */
 
 a.card-link {
@@ -546,12 +381,4 @@ a.card-link {
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
-  html.building .site-header, html.building .hero h1, html.building .hero-rule,
-  html.building .hero .tagline, html.building .hero .hero-sub, html.building h2,
-  html.building .card, html.building .about p, html.building .contact p,
-  html.building .site-footer, .ub {
-    opacity: 1 !important;
-    transform: none !important;
-  }
-  html.building h2::after, h2.ub::after { transform: none !important; }
 }
