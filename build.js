@@ -28,31 +28,54 @@
  * swarm: no agents, no flock, no cursor graphics, no dots. The only
  * moving things are the boxes and the content they build.
  *
+ * V7 changes (the site owner's live review of v6, 2026-12-14):
+ * 1. The TOP OF THE PAGE IS FINISHED. There is no hero pin and no
+ *    pre-rolled timeline: any element whose top sits above the fold
+ *    line (one viewport height) at load is never build-managed — it
+ *    renders built from the first frame, with no build window, no
+ *    box, and no hidden/ghost state. The pre-paint "bx" class in
+ *    style.css no longer covers hero content either.
+ * 2. BUILDS START LATER, EACH AT ITS OWN PLACE. Every below-fold
+ *    element's progress is anchored to its own document position:
+ *    p = clamp((scrollY + vh - (docTop + stagger)) / 0.7vh) — the
+ *    element builds as its top travels up through the viewport, and
+ *    an element far down the page has no build state at all until
+ *    scrolling reaches it. There is no global page timeline.
+ * 3. ENTRY DIRECTIONS VARY. The original never varies direction (its
+ *    dragEnd, repo line 2678, only clamps the bottom-right target to
+ *    the viewport); per the owner's correction, each element's spawn
+ *    corner is picked by a seeded PRNG keyed on the element's index
+ *    (hash of the index — stable across runs and element counts), one
+ *    of the four diagonal variants: the box spawns 0x0 at that corner
+ *    and the far corner drags diagonally to the opposite corner.
+ *
  * The driver is SCROLL, not the pointer and not a clock (the site
  * owner's standing direction, in the Apple product-page manner): each
- * element's build progress p is a deterministic function of scrollY,
- * recomputed from scratch on every application — identical scroll
- * offset, identical state — so scrolling down builds the page and
- * scrolling back up un-builds it through the same states. The
- * per-element phase split follows the original's clock proportions:
- * drag [0, .50] easeInOut, hold [.50, .68], content materialize
- * [.68, .88] easeOut, outline fade [.85, 1]. At p = 1 the element's
- * inline styles are removed and its box is hidden: the built page is
- * the plain page.
+ * element's build progress p is a deterministic function of scrollY
+ * (and its seeded direction), recomputed from scratch on every
+ * application — identical scroll offset, identical state — so
+ * scrolling down builds the page and scrolling back up un-builds it
+ * through the same states. The per-element phase split follows the
+ * original's clock proportions: drag [0, .50] easeInOut, hold
+ * [.50, .68], content materialize [.68, .88] easeOut, outline fade
+ * [.85, 1]. At p = 1 the element's inline styles are removed and its
+ * box is hidden: the built page is the plain page.
  *
  * First frame: an inline script in each page's <head> adds the "bx"
  * class to <html> before first paint (only when this effect will
- * run); style.css hides the managed elements under that class, and
- * this script removes the class in the same synchronous block that
- * applies the true scroll state — so no frame ever shows the finished
- * page before the build state. If this script fails to load, the head
- * script's fallback timer removes the class and the plain page shows.
+ * run); style.css hides the below-fold managed elements under that
+ * class, and this script removes the class in the same synchronous
+ * block that applies the true scroll state — so no frame ever shows
+ * a below-fold element before its build state. Hero and above-fold
+ * content is never hidden by the class at all. If this script fails
+ * to load, the head script's fallback timer removes the class and
+ * the plain page shows.
  *
  * Standing rails: the box layer is pointer-events:none and
  * aria-hidden; with JS off nothing here runs and the page is simply
  * present; prefers-reduced-motion or a coarse/touch pointer disables
- * the whole effect (no pin, no boxes) via the gate below, and a
- * mid-session switch to reduced motion tears everything down. */
+ * the whole effect (no boxes) via the gate below, and a mid-session
+ * switch to reduced motion tears everything down. */
 (function () {
   "use strict";
 
@@ -80,6 +103,26 @@
 
   var BLUE = "13,153,255"; // #0D99FF, the original's selection color
 
+  /* Entry direction, seeded per element index: a Knuth multiplicative
+   * hash of (index + 1), xorshifted, taken mod 4. Deterministic —
+   * the same index always draws the same corner, in any run, so
+   * scroll-up reverses scroll-down exactly. Corners:
+   *   0 = top-left, 1 = top-right, 2 = bottom-right, 3 = bottom-left
+   * (sx, sy) is the spawn corner as fractions of the element rect;
+   * the far corner drags to (1 - sx, 1 - sy). */
+  function dirFor(index) {
+    var h = Math.imul(index + 1, 2654435761);
+    h ^= h >>> 13;
+    h = Math.imul(h, 2246822519);
+    h ^= h >>> 15;
+    var d = (h >>> 0) % 4;
+    return {
+      dir: d,
+      sx: (d === 1 || d === 2) ? 1 : 0,
+      sy: d >= 2 ? 1 : 0,
+    };
+  }
+
   var vp = { sx: 0, sy: 0, vw: window.innerWidth || 0, vh: window.innerHeight || 0 };
   function refreshVp() {
     vp.sx = window.scrollX || 0;
@@ -93,27 +136,24 @@
   var legacy = document.getElementById("swarm");
   if (legacy && legacy.remove) legacy.remove();
 
-  var header = document.querySelector(".site-header");
-  var pinWrap = document.getElementById("hero-pin");
-  var heroEl = pinWrap ? pinWrap.querySelector(".hero") : null;
-
   /* ================= managed elements ==============================
-   * Same selection and scroll windows as the verified v5 mapping.
-   * One refinement: an element nested inside another managed element
-   * (a card's paragraphs, a card's tag list) is not managed
-   * separately — the block builds as one box, as a component does in
-   * the original's blueprint groups. */
+   * Every element the generic selector finds, minus any element
+   * nested inside another managed element (a card's paragraphs, a
+   * card's tag list) — the block builds as one box, as a component
+   * does in the original's blueprint groups. Whether an element is
+   * above the fold is decided in measure(): its document top above
+   * the fold line means it is never build-managed at all. */
 
-  var PIN_VH = 0.6;
   var managed = [];
-  var pinDist = 0;
 
   function addManaged(el, kind, opts) {
     if (!el) return null;
+    var d = dirFor(managed.length);
     var m = {
       el: el, kind: kind, p: -1,
-      win: opts.win || null,
       stagger: opts.stagger || 0,
+      dir: d.dir, sx: d.sx, sy: d.sy,
+      aboveFold: false,
       docTop: 0, w: 0, h: 0,
       box: null, fill: null, handles: null, badge: null, badgeText: "",
     };
@@ -121,20 +161,10 @@
     return m;
   }
 
-  var heroSet = [];
-  if (heroEl) {
-    heroSet.push(addManaged(heroEl.querySelector("h1"), "hero", { win: [0.30, 0.68] }));
-    heroSet.push(addManaged(heroEl.querySelector(".hero-rule"), "rule", { win: [0.48, 0.80] }));
-    heroSet.push(addManaged(heroEl.querySelector(".tagline"), "hero", { win: [0.58, 0.90] }));
-    heroSet.push(addManaged(heroEl.querySelector(".hero-sub"), "hero", { win: [0.70, 1.00] }));
-    heroSet = heroSet.filter(Boolean);
-  }
-
   var generic = document.querySelectorAll("main h2, main .card, main p, main li, main .hero-rule, .site-footer");
   var cardCount = 0;
   for (var gi = 0; gi < generic.length; gi++) {
     var gel = generic[gi];
-    if (heroSet.some(function (m) { return m.el === gel; })) continue;
     var nested = managed.some(function (m) { return m.el.contains && m.el.contains(gel); });
     if (nested) continue;
     if (gel.classList && gel.classList.contains("card")) {
@@ -157,20 +187,16 @@
       m.docTop = r.top + sy;
       m.w = r.width;
       m.h = r.height;
-    }
-    if (pinWrap && heroEl) {
-      pinDist = Math.round(PIN_VH * vp.vh);
-      heroEl.style.top = (header ? header.offsetHeight || 0 : 0) + "px";
-      pinWrap.style.height = (heroEl.offsetHeight + pinDist) + "px";
+      // Above the fold = the element's top is inside the first
+      // viewport. Such elements render built, always: no window.
+      m.aboveFold = m.docTop < vp.vh;
     }
   }
 
   function progressOf(m, sy, vh) {
-    if (m.win) {
-      var s = pinDist > 0 ? clamp(sy / pinDist, 0, 1) : 1;
-      var timeline = 0.45 + 0.55 * s;
-      return clamp((timeline - m.win[0]) / (m.win[1] - m.win[0]), 0, 1);
-    }
+    if (m.aboveFold) return 1;
+    // Position-anchored window: p runs 0 -> 1 while the element's top
+    // travels from the viewport's bottom edge up 0.7 viewport heights.
     return clamp((sy + vh - (m.docTop + m.stagger)) / (0.7 * vh), 0, 1);
   }
 
@@ -224,19 +250,24 @@
       if (m.box) m.box.style.display = "none";
       return;
     }
-    // Fresh rect, not the measured one: the pinned hero is sticky, so
-    // its on-screen position moves while it sticks; the box must sit
-    // where the element visibly is.
+    // Fresh rect, not the measured one: the box must sit where the
+    // element visibly is on screen right now.
     var r = m.el.getBoundingClientRect();
     var box = ensureBox(m);
     box.style.display = "block";
-    box.style.transform = "translate(" + r.left.toFixed(1) + "px," + r.top.toFixed(1) + "px)";
 
-    // Drag: the far corner travels the diagonal under easeInOut;
-    // width and height grow together from the top-left anchor.
+    // Drag: the box spawns 0x0 at the element's seeded corner and its
+    // far corner travels the diagonal to the opposite corner under
+    // easeInOut; width and height grow together from the spawn
+    // corner, so the box's on-screen origin depends on the corner:
+    // anchored at left/top for a left/top spawn, pulled back from
+    // the element's right/bottom edge for a right/bottom spawn.
     var e = easeInOut(clamp(p / DRAG_END, 0, 1));
     var bw = r.width * e;
     var bh = r.height * e;
+    var bx = m.sx === 0 ? r.left : r.left + r.width - bw;
+    var by = m.sy === 0 ? r.top : r.top + r.height - bh;
+    box.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px)";
     box.style.width = bw.toFixed(1) + "px";
     box.style.height = bh.toFixed(1) + "px";
 
@@ -285,7 +316,6 @@
       if (managed[i].box) managed[i].box.style.display = "none";
       managed[i].p = -1;
     }
-    if (pinWrap) pinWrap.style.height = "";
     document.documentElement.classList.remove("bx");
   }
 
@@ -315,17 +345,22 @@
     state: function () {
       return {
         scrollY: vp.sy,
-        pinDist: pinDist,
+        vh: vp.vh,
         boxesInLayer: layer.childNodes ? layer.childNodes.length : layer.children.length,
         items: managed.map(function (m) {
+          var t = m.box ? /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(m.box.style.transform || "") : null;
           return {
             kind: m.kind,
+            dir: m.dir,
+            aboveFold: m.aboveFold,
+            docTop: Math.round(m.docTop),
             p: m.p,
             opacity: m.el.style.opacity || "",
             box: m.box && m.box.style.display !== "none" ? {
+              x: t ? parseFloat(t[1]) : 0,
+              y: t ? parseFloat(t[2]) : 0,
               w: parseFloat(m.box.style.width) || 0,
               h: parseFloat(m.box.style.height) || 0,
-              transform: m.box.style.transform || "",
               badge: m.badgeText,
               fillOpacity: m.fill.style.opacity || "",
               borderColor: m.box.style.borderColor || "",

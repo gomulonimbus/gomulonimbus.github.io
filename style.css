@@ -29,25 +29,27 @@ body {
 
 ::selection { background: rgba(108, 182, 255, 0.28); }
 
-/* Scroll-scrubbed bounding-box build (build.js): on the index, the
-   hero sits in a .hero-pin wrapper whose height build.js extends by
-   0.6 viewport heights; the hero sticks under the header while
-   scroll scrubs its build, then releases. Only for motion-OK
-   fine-pointer visitors — everyone else, and no-JS, gets the plain
-   static page. */
+/* Scroll-scrubbed bounding-box build (build.js): the top of the page
+   is always the finished page — the hero and everything above the
+   fold renders built, with no build window. Below the fold, each
+   element builds as scrolling reaches it, its window anchored to
+   its own position. Only for motion-OK fine-pointer visitors —
+   everyone else, and no-JS, gets the plain static page. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-pin > .hero { position: sticky; }
-
   /* First frame: the inline head script adds .bx to <html> before
-     first paint (only when the effect will run); the managed elements
-     start hidden so no frame shows the finished page before the
+     first paint (only when the effect will run); the below-fold
+     managed elements start hidden so no frame shows one before its
      build state. build.js removes .bx in the same synchronous block
      that applies the true scroll state; if build.js fails to load,
      the head script's fallback timer removes .bx instead. No-JS
-     never gets .bx, so nothing here can hide the plain page. */
-  html.bx .hero h1, html.bx .hero .hero-rule, html.bx .hero .tagline, html.bx .hero .hero-sub,
+     never gets .bx, so nothing here can hide the plain page.
+     Hero content is deliberately NOT in the hide set — and the
+     override below beats the generic `main p` rule for hero
+     paragraphs — so the top of the page is never hidden or ghosted,
+     not even for one frame. */
   html.bx main h2, html.bx main .card, html.bx main p, html.bx main li,
   html.bx .site-footer { opacity: 0; }
+  html.bx .hero p { opacity: 1; }
 }
 
 /* The build's selection boxes (build.js): a fixed overlay layer
