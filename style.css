@@ -29,22 +29,80 @@ body {
 
 ::selection { background: rgba(108, 182, 255, 0.28); }
 
-#swarm {
+/* Scroll-scrubbed bounding-box build (build.js): on the index, the
+   hero sits in a .hero-pin wrapper whose height build.js extends by
+   0.6 viewport heights; the hero sticks under the header while
+   scroll scrubs its build, then releases. Only for motion-OK
+   fine-pointer visitors — everyone else, and no-JS, gets the plain
+   static page. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-pin > .hero { position: sticky; }
+
+  /* First frame: the inline head script adds .bx to <html> before
+     first paint (only when the effect will run); the managed elements
+     start hidden so no frame shows the finished page before the
+     build state. build.js removes .bx in the same synchronous block
+     that applies the true scroll state; if build.js fails to load,
+     the head script's fallback timer removes .bx instead. No-JS
+     never gets .bx, so nothing here can hide the plain page. */
+  html.bx .hero h1, html.bx .hero .hero-rule, html.bx .hero .tagline, html.bx .hero .hero-sub,
+  html.bx main h2, html.bx main .card, html.bx main p, html.bx main li,
+  html.bx .site-footer { opacity: 0; }
+}
+
+/* The build's selection boxes (build.js): a fixed overlay layer
+   above the content, below the sticky header. Each box is the
+   original swarm demo's selection chrome — placeholder fill
+   (#3B3D42, its dark-page placeholder), 1px #0D99FF outline, 7x7
+   white corner handles, and a "W x H" badge under the box. */
+#bx-layer {
   position: fixed;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
+  z-index: 4;
   pointer-events: none;
 }
 
-/* Scroll-scrubbed build (swarm.js): on the index, the hero sits in a
-   .hero-pin wrapper whose height swarm.js extends by 0.6 viewport
-   heights; the hero sticks under the header while scroll scrubs its
-   build, then releases. Only for motion-OK fine-pointer visitors —
-   everyone else, and no-JS, gets the plain static page. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .hero-pin > .hero { position: sticky; }
+.bx-box {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 1px solid #0d99ff;
+  box-sizing: border-box;
+}
+
+.bx-fill {
+  position: absolute;
+  inset: 0;
+  background: #3b3d42;
+}
+
+.bx-h {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fff;
+  border: 1px solid #0d99ff;
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+}
+
+.bx-h.tl { left: 0; top: 0; }
+.bx-h.tr { left: 100%; top: 0; }
+.bx-h.bl { left: 0; top: 100%; }
+.bx-h.br { left: 100%; top: 100%; }
+
+.bx-badge {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, 8px);
+  background: #0d99ff;
+  color: #fff;
+  font: 600 11px/16px Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 4px;
+  border-radius: 2px;
+  white-space: nowrap;
 }
 
 .site-header, main, .site-footer { position: relative; z-index: 1; }
@@ -373,7 +431,7 @@ a.card-link {
 }
 
 /* Reduced motion: no entrance, no transitions — the finished page, still.
-   (The swarm script also refuses to run under this preference.) */
+   (The build script also refuses to run under this preference.) */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {
