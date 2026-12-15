@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Livestream Clipping Pipeline — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="An automated clipping pipeline for livestreams: scheduled recording, moment detection, editing, and publishing, run across multiple machines with its own health checks and recovery.">
+<meta name="description" content="I built an automated clipping pipeline for livestreams: scheduled recording, moment detection, editing, and publishing, run across multiple machines with health checks and verified posts.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,32 +43,88 @@
   <section class="hero detail-hero">
     <h1>Livestream Clipping Pipeline</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">An automated clipping pipeline for livestreams — record, detect, render,
-    publish — run as a scheduled system across multiple machines.</p>
+    <p class="tagline">I built a pipeline that records livestreams on a schedule, finds the
+    moments worth clipping, renders them to short form, and publishes — and then checks that
+    each post is actually public.</p>
   </section>
 
   <section class="detail">
-    <h2>The loop</h2>
-    <ol>
-      <li><strong>Record.</strong> A rotation of livestreams is recorded on a schedule, across
-      more than one machine, so a single machine's failure does not silently lose a session.</li>
+    <h2>Why I automated it</h2>
+    <p>Clipping by hand doesn't scale and doesn't keep a schedule: the moments worth clipping
+    happen live, at hours nobody wants to watch a stream monitor. So I built the whole loop as a
+    standing system. The design rule I gave it: every stage writes down what it did, and a stage
+    only counts as done when the next stage — or the platform itself — confirms it.</p>
+
+    <figure class="card diagram" aria-label="Diagram of the clipping pipeline loop">
+      <svg viewBox="0 0 720 168" role="img" aria-labelledby="clip-title clip-desc">
+        <title id="clip-title">The clipping loop</title>
+        <desc id="clip-desc">Four stages — record, detect, render, publish — with a verification path from publish back to the start of the loop.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6b7889"></path>
+          </marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"></path>
+          </marker>
+        </defs>
+        <g>
+          <rect class="svg-node" x="8" y="22" width="158" height="54" rx="8"></rect>
+          <text class="svg-label" x="87" y="46" text-anchor="middle">RECORD</text>
+          <text class="svg-sub" x="87" y="62" text-anchor="middle">rotation · scheduled</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="190" y="22" width="158" height="54" rx="8"></rect>
+          <text class="svg-label" x="269" y="46" text-anchor="middle">DETECT</text>
+          <text class="svg-sub" x="269" y="62" text-anchor="middle">moments → clip plans</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="372" y="22" width="158" height="54" rx="8"></rect>
+          <text class="svg-label" x="451" y="46" text-anchor="middle">RENDER</text>
+          <text class="svg-sub" x="451" y="62" text-anchor="middle">short-form cuts</text>
+        </g>
+        <g>
+          <rect class="svg-node-accent" x="554" y="22" width="158" height="54" rx="8"></rect>
+          <text class="svg-label" x="633" y="46" text-anchor="middle">PUBLISH</text>
+          <text class="svg-sub" x="633" y="62" text-anchor="middle">verified on platform</text>
+        </g>
+        <path class="svg-arrow" d="M166,49 L188,49" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M348,49 L370,49" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M530,49 L552,49" marker-end="url(#arr)"></path>
+        <path class="svg-arrow-accent" d="M633,76 L633,122 L87,122 L87,78" marker-end="url(#arrA)"></path>
+        <text class="svg-sub" x="360" y="114" text-anchor="middle">a post counts when it's publicly visible — then the rotation records the next session</text>
+      </svg>
+      <figcaption>The loop runs on a schedule across multiple machines. The return path is the
+      part I care about: publishing is verified on the platform itself, not trusted from the
+      uploader's report.</figcaption>
+    </figure>
+
+    <h2>The loop, stage by stage</h2>
+    <ol class="flow">
+      <li><strong>Record.</strong> I record a rotation of livestreams on a schedule, across more
+      than one machine, so a single machine's failure doesn't silently lose a session.</li>
       <li><strong>Detect.</strong> Recorded segments are scanned for candidate moments — the
       stretches worth clipping — and each candidate becomes a written clip plan with its source
-      segment and boundaries recorded.</li>
-      <li><strong>Render.</strong> Planned clips are cut and rendered to short-form format. A clip
-      that cannot be understood on its own is not published; intelligibility is the bar, not
-      volume alone.</li>
+      segment and boundaries recorded, so any clip can be traced back to its source.</li>
+      <li><strong>Render.</strong> Planned clips are cut and rendered to short-form format. My
+      bar is intelligibility: a clip that can't be understood on its own isn't published, however
+      good the moment was in context.</li>
       <li><strong>Publish.</strong> Finished clips are posted on a schedule by the publishing
       stage, and each post is verified on the platform itself — a clip counts as published when
-      it is publicly visible, not when the uploader reports success.</li>
+      it's publicly visible, not when the uploader reports success.</li>
     </ol>
 
+    <p class="callout">The verification step exists because I caught the alternative: a pipeline
+    that believes its own upload reports will happily run for days posting nothing. Checking the
+    public surface is slower and ruder — and it's the only version that tells the truth.</p>
+
     <h2>Running it</h2>
-    <p>The pipeline is a standing system, not a script run by hand: scheduled cycles drive the
-    recording rotation and the publishing queue, health checks watch each stage, and failures are
-    diagnosed from the stage's own logs before anything is restarted. It is operated by the
+    <p>The pipeline is a standing system, not a script I run by hand: scheduled cycles drive the
+    recording rotation and the publishing queue, health checks watch each stage, and failures
+    are diagnosed from the stage's own logs before anything is restarted. It's operated by the
     <a href="ai-agent-systems.html">agent system</a> — the same machinery of registered work,
-    verified landings, and corrections that runs the rest of this portfolio, applied to media.</p>
+    verified landings, and corrections that runs the rest of this portfolio, applied to media.
+    When it breaks, it breaks loudly and on the record; that's deliberate, because a clipping
+    pipeline that fails silently is just a hard drive filling up.</p>
   </section>
 </main>
 

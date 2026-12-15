@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asymptote — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="A factual timeline channel rendered in true 3D: one capability per video, every historical entry carrying a checkable source and passing an independent fact-check before render.">
+<meta name="description" content="I'm building a factual timeline channel rendered in true 3D: one capability per video, every historical entry carrying a checkable source and passing an independent fact-check before render.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,39 +43,96 @@
   <section class="hero detail-hero">
     <h1>Asymptote</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">A factual timeline channel rendered in true 3D — one capability per video,
-    every entry sourced and fact-checked before it is rendered.</p>
+    <p class="tagline">I'm building a factual timeline channel rendered in true 3D — one
+    capability per video, every entry sourced and fact-checked before I let it render.</p>
   </section>
 
   <section class="detail">
-    <h2>The format</h2>
+    <h2>The format, and why I chose it</h2>
     <p>Each video takes one human capability — how much computing power, how long a bridge, how
-    deep a mine, how high a descent — and walks its full timeline: the earliest records first,
-    entry by entry, to the present day, with clearly labeled projections beyond it. The shape of
-    the curve is the story: long flat centuries, then the bend.</p>
+    deep a mine, how high a parachute descent — and walks its full timeline: the earliest
+    records first, entry by entry, to the present day, with clearly labeled projections beyond
+    it. I chose this format because the shape of the curve is the story: long flat centuries
+    where almost nothing changes, then the bend, then near-vertical. A list of records doesn't
+    make you feel that. A rising line you travel along does.</p>
 
-    <h2>The render pipeline</h2>
-    <p>Timelines are rendered in a real 3D scene — geometry, lighting, and camera work, with a
-    distinct scene per era — not assembled from flat cards. An earlier flat version of the format
-    was built, judged against the standard the channel is aiming at, and discarded; the 3D
-    pipeline replaced it. Renders pass a visual quality gate against a reference standard before
-    a video counts as finished, and a technical certification (resolution, loudness, duration)
-    before it counts as publishable.</p>
+    <figure class="card diagram" aria-label="Diagram of the Asymptote curve: entries along a long flat timeline that bends sharply upward, with labeled projections">
+      <svg viewBox="0 0 720 268" role="img" aria-labelledby="asy-title asy-desc">
+        <title id="asy-title">The shape of every Asymptote video</title>
+        <desc id="asy-desc">A curve that stays nearly flat across the earliest entries, bends upward through the modern era, and continues as a dashed line of labeled projections.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6b7889"></path>
+          </marker>
+        </defs>
+        <path class="svg-arrow" d="M64,228 L700,228" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M64,228 L64,24" marker-end="url(#arr)"></path>
+        <text class="svg-tiny" x="382" y="248" text-anchor="middle">TIME</text>
+        <text class="svg-tiny" transform="translate(24,140) rotate(-90)" text-anchor="middle">CAPABILITY · LOG SCALE</text>
+        <path class="svg-curve" d="M70,220 C 280,216 430,206 520,172 C 580,149 622,108 652,62"></path>
+        <path class="svg-dash" d="M652,62 C 668,44 684,32 704,22"></path>
+        <circle class="svg-dot" cx="120" cy="218" r="4"></circle>
+        <circle class="svg-dot" cx="250" cy="214" r="4"></circle>
+        <circle class="svg-dot" cx="390" cy="207" r="4"></circle>
+        <circle class="svg-dot" cx="505" cy="178" r="4"></circle>
+        <circle class="svg-dot" cx="580" cy="140" r="4"></circle>
+        <circle class="svg-dot" cx="652" cy="62" r="4.5"></circle>
+        <text class="svg-sub" x="120" y="200" text-anchor="middle">earliest records</text>
+        <text class="svg-sub" x="390" y="189" text-anchor="middle">a scene per era</text>
+        <text class="svg-sub" x="600" y="96" text-anchor="middle">today</text>
+        <text class="svg-sub" x="648" y="14" text-anchor="middle">projections — labeled</text>
+      </svg>
+      <figcaption>Every video is this curve, whatever the capability. The historical entries are
+      solid; anything past today is drawn dashed and labeled as an estimate, in the video itself.</figcaption>
+    </figure>
+
+    <ul class="facts">
+      <li><b>1</b><span>capability per video — the full timeline of a single human record</span></li>
+      <li><b>100%</b><span>of historical entries carry a checkable source; an entry without one doesn't render</span></li>
+      <li><b>3D</b><span>a distinct rendered scene per era — geometry, lighting, camera — never flat cards</span></li>
+    </ul>
+
+    <h2>How this channel got its standard</h2>
+    <ul class="timeline">
+      <li><span class="t-when">The prototype</span>I first built the format as flat assembled
+      cards — fast to produce, and it showed. The videos were accurate and completely
+      unwatchable next to the reference I was aiming at.</li>
+      <li><span class="t-when">The comparison</span>I judged the flat version against that
+      reference honestly and discarded it. Not revised — discarded. Keeping it would have meant
+      publishing a channel I already knew wasn't good enough.</li>
+      <li><span class="t-when">The rebuild</span>I rebuilt the pipeline around true 3D rendering:
+      a real scene per era, with geometry, lighting, camera work, visual effects, and a distinct
+      visual style — the things the flat version structurally couldn't have.</li>
+      <li><span class="t-when">The gate</span>The rebuild had to pass an eight-point visual
+      quality gate against the reference standard, with no waivers. It took iteration after
+      iteration of scored attempts before a render cleared all eight — and the earlier attempts
+      are kept, scores and all, as the record of what "good enough" costs.</li>
+      <li><span class="t-when">Now</span>The format is set and the channel is in production:
+      timelines are being built across many capabilities, each through the same sourced,
+      fact-checked, gated pipeline.</li>
+    </ul>
 
     <h2>The fact-check</h2>
+    <p>A timeline channel lives or dies on whether viewers can trust the entries, so I run the
+    fact-check as an independent stage, before render:</p>
     <ul>
       <li><strong>Every entry carries a checkable source.</strong> A timeline entry without a
-      source a viewer could verify does not render.</li>
-      <li><strong>Independent fact-check before render.</strong> A checker who did not assemble
+      source a viewer could verify doesn't render — no exceptions for entries I "know" are
+      right.</li>
+      <li><strong>Independent fact-check before render.</strong> A checker who didn't assemble
       the timeline verifies each entry against its source. Corrections are made in place and
-      recorded; entries that cannot be verified are rejected, not softened.</li>
+      recorded; entries that can't be verified are rejected, not softened.</li>
       <li><strong>Projections are labeled as projections.</strong> Estimated future entries are
       marked as estimates in the video itself, never blended into the historical record.</li>
     </ul>
 
-    <p>The channel is in production, operated end to end by the
-    <a href="ai-agent-systems.html">agent system</a>: research, fact-check, render, and
-    certification each run as their own gated stage.</p>
+    <p class="callout">The flat version of this channel was the most useful failure in my
+    portfolio: it taught me to judge my own work against the best reference I can find, not
+    against my previous attempt — and to throw away finished work that fails that comparison.</p>
+
+    <p>The channel is operated end to end by the <a href="ai-agent-systems.html">agent
+    system</a>: research, fact-check, render, and certification each run as their own gated
+    stage, and I judge the output at the visual gate before anything counts as finished.</p>
   </section>
 </main>
 

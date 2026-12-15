@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Agent Systems — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="A personal multi-agent operation: one director coordinating specialized agents and scheduled automation across four machines, with pre-registered kill tests, sealed forecasts, peer-review gates, and deterministic health checks.">
+<meta name="description" content="I run a personal multi-agent operation: one director coordinating specialized agents and deterministic automation across four machines, with pre-registered kill tests, sealed forecasts, peer-review gates, and a code-only heartbeat.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,74 +43,143 @@
   <section class="hero detail-hero">
     <h1>AI Agent Systems</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">A personal multi-agent operation: one director coordinating specialized agents
-    and scheduled automation across a cluster of four machines, running around the clock.</p>
-    <p class="hero-sub">This is the system behind everything else in this portfolio. The other five
-    projects are its products — designed, built, tested, and operated through the pipeline
-    described below.</p>
+    <p class="tagline">I run a personal multi-agent operation: one director coordinating
+    specialized agents and scheduled automation across a cluster of four machines, around the
+    clock.</p>
+    <p class="hero-sub">This is the system behind everything else in this portfolio. The other
+    five projects are its products — I designed, built, tested, and operate all of them through
+    the pipeline on this page.</p>
   </section>
 
   <section class="detail">
-    <h2>What it is</h2>
-    <p>Most AI tooling is a conversation: one prompt, one answer, nothing persists. This system is
-    built the opposite way — as a standing operation. A single directing agent holds the plan and
-    the standards; specialized worker agents execute scoped tasks; deterministic programs (not
-    agents) run the repetitive checks and schedules. Work proceeds in capped 20-minute stints
-    that chain automatically, each stint picking up from durable on-disk state, so the operation
-    survives interruptions, machine restarts, and its own mistakes.</p>
-    <p>I set the direction and judge the outcomes. The system does the work — research sweeps,
-    software builds, data pipelines, video production — and, just as importantly, it keeps the
-    records that let every claim it makes be checked later.</p>
+    <h2>Why I built it as an operation, not a chatbot</h2>
+    <p>Most AI tooling is a conversation: one prompt, one answer, nothing persists, and nothing
+    checks the answer. I wanted the opposite — a standing operation that keeps working when I'm
+    in class, remembers what it did, and can prove it. So I built one with the structure of a
+    small company. I act as the CEO: direction, standards, and final judgment are mine. A single
+    directing agent holds the plan and dispatches scoped work. Specialized worker agents execute
+    it. And wherever a job is repetitive enough to be predictable, I replace the agent with
+    plain deterministic code — code can't be talked out of a failure, and it never gets tired.</p>
+    <p>Work proceeds in capped 20-minute stints that chain automatically, each stint picking up
+    from durable on-disk state. That's a deliberate design choice: the operation survives
+    interruptions, machine restarts, and its own mistakes, because nothing important lives only
+    in an agent's context window.</p>
+
+    <figure class="card diagram" aria-label="Diagram of the four-machine cluster and the director loop">
+      <svg viewBox="0 0 720 336" role="img" aria-labelledby="cluster-title cluster-desc">
+        <title id="cluster-title">The cluster and the director loop</title>
+        <desc id="cluster-desc">I direct a director agent, which dispatches work across four machines; results flow into an evidence layer that is read back before anything counts as done.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6b7889"></path>
+          </marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6cb6ff"></path>
+          </marker>
+        </defs>
+        <rect class="svg-node-accent" x="300" y="12" width="120" height="46" rx="8"></rect>
+        <text class="svg-label" x="360" y="33" text-anchor="middle">ME</text>
+        <text class="svg-sub" x="360" y="49" text-anchor="middle">direction · verdicts</text>
+        <path class="svg-arrow" d="M360,58 L360,84" marker-end="url(#arr)"></path>
+        <rect class="svg-node" x="282" y="86" width="156" height="50" rx="8"></rect>
+        <text class="svg-label" x="360" y="109" text-anchor="middle">DIRECTOR AGENT</text>
+        <text class="svg-sub" x="360" y="125" text-anchor="middle">plan · dispatch · standards</text>
+        <path class="svg-arrow" d="M360,136 L360,160"></path>
+        <path class="svg-arrow" d="M93,160 L627,160"></path>
+        <path class="svg-arrow" d="M93,160 L93,188" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M271,160 L271,188" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M449,160 L449,188" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M627,160 L627,188" marker-end="url(#arr)"></path>
+        <g>
+          <rect class="svg-node" x="12" y="190" width="162" height="58" rx="8"></rect>
+          <text class="svg-label" x="93" y="214" text-anchor="middle">DIRECTOR VM</text>
+          <text class="svg-sub" x="93" y="231" text-anchor="middle">control plane · gates</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="190" y="190" width="162" height="58" rx="8"></rect>
+          <text class="svg-label" x="271" y="214" text-anchor="middle">MAC STUDIO</text>
+          <text class="svg-sub" x="271" y="231" text-anchor="middle">builds · renders · local LLM</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="368" y="190" width="162" height="58" rx="8"></rect>
+          <text class="svg-label" x="449" y="214" text-anchor="middle">CLOUD SERVER</text>
+          <text class="svg-sub" x="449" y="231" text-anchor="middle">dashboards · scheduled jobs</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="546" y="190" width="162" height="58" rx="8"></rect>
+          <text class="svg-label" x="627" y="214" text-anchor="middle">SCANNER HOST</text>
+          <text class="svg-sub" x="627" y="231" text-anchor="middle">live venue data · trading</text>
+        </g>
+        <path class="svg-arrow" d="M271,248 L271,264" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M449,248 L449,264" marker-end="url(#arr)"></path>
+        <rect class="svg-node-accent" x="150" y="266" width="420" height="42" rx="8"></rect>
+        <text class="svg-label" x="360" y="284" text-anchor="middle">EVIDENCE</text>
+        <text class="svg-sub" x="360" y="299" text-anchor="middle">landing register · forecast scores · corrections log</text>
+        <path class="svg-arrow-accent" d="M570,287 L692,287 L692,111 L440,111" marker-end="url(#arrA)"></path>
+        <text class="svg-sub" x="360" y="330" text-anchor="middle">results are read back from the evidence layer — never taken from a worker's report</text>
+      </svg>
+      <figcaption>The shape of the operation. The director dispatches across four machines with
+      different jobs; everything they produce lands in one evidence layer, and that layer — not
+      anyone's summary — is what I judge from.</figcaption>
+    </figure>
 
     <ul class="facts">
-      <li><b>4</b><span>machines in the cluster the operation runs across</span></li>
-      <li><b>100+</b><span>software products designed, built, and gate-tested through the pipeline</span></li>
+      <li><b>4</b><span>machines in the cluster I run the operation across</span></li>
+      <li><b>100+</b><span>software products I've designed, built, and gate-tested through this pipeline</span></li>
       <li><b>20 min</b><span>cap on every work stint; longer work chains automatically</span></li>
       <li><b>24/7</b><span>scheduled cycles and health checks run around the clock</span></li>
     </ul>
 
     <h2>How a piece of work flows</h2>
-    <ol>
+    <ol class="flow">
       <li><strong>Intake.</strong> Work enters as a scoped task with a named deliverable and a
       completion condition — something observable that means "done," not a promise.</li>
-      <li><strong>Plan, with the kill test written first.</strong> Every build starts from a
-      written plan that includes a pre-registered kill test: the exact conditions under which the
-      product is judged a failure, fixed before any work begins.</li>
-      <li><strong>Forecast, sealed.</strong> Before a build is dispatched, a forecast is recorded:
-      a predicted probability that it ships without rework, plus its single most likely failure
-      mode. The forecast is sealed before the work starts and scored against the outcome
-      afterwards.</li>
+      <li><strong>Plan, with the kill test written first.</strong> I require every build to start
+      from a written plan that includes a pre-registered kill test: the exact conditions under
+      which the product is judged a failure, fixed before any work begins — so a failing project
+      can't quietly move its own goalposts.</li>
+      <li><strong>Forecast, sealed.</strong> Before a build is dispatched, a forecast is
+      recorded: a predicted probability that it ships without rework, plus its single most likely
+      failure mode. It's sealed before the work starts and scored against the outcome afterwards.
+      I added this because unrecorded predictions are always right in hindsight.</li>
       <li><strong>Build.</strong> A worker agent executes the plan in capped stints, writing its
       results to disk as it goes, so a successor can continue from the files alone.</li>
       <li><strong>Peer-review gate.</strong> Independent agents review the result against the
       plan. A build counts as done only when a reviewer who did not do the work agrees it meets
-      the plan — disagreements are settled on evidence.</li>
+      the plan — disagreements are settled on evidence, not seniority.</li>
       <li><strong>Artifact drill.</strong> Finished software is exercised against pre-recorded
-      ground truth with fresh fixtures it has never seen. A defect found by the drill goes back
-      for a fix, a regression test, and a re-drill.</li>
+      ground truth with fresh fixtures it has never seen. A defect the drill finds goes back for
+      a fix, a regression test, and a re-drill.</li>
       <li><strong>Landing, verified.</strong> Completed work is entered in a landing register and
       verified on the real surface it affects. A result counts when its effect is read back, not
       when a report says it happened.</li>
     </ol>
 
     <h2>The machinery that keeps it honest</h2>
+    <p>I don't trust the system to grade itself, so I built the grading outside the agents:</p>
     <ul>
-      <li><strong>Deterministic checkers.</strong> A heartbeat written in plain code — no agent
-      involved — checks services, disks, queues, and scheduled jobs every few minutes. Code
-      cannot be talked out of a failure, and a missed check is itself an alert.</li>
+      <li><strong>A deterministic heartbeat.</strong> Plain code — no agent involved — checks
+      services, disks, queues, and scheduled jobs every few minutes. A missed check is itself an
+      alert. This replaced an agent-run checklist after I asked why I was paying agent time to
+      do a cron job's work.</li>
       <li><strong>Forecast-vs-outcome scoring.</strong> Every sealed forecast is eventually paired
       with its outcome, so the operation's calibration is a measured number, not a feeling. Where
-      the forecasts were overconfident, the process changed.</li>
-      <li><strong>Kill clocks on powered samples.</strong> Products carry the kill tests written
-      at planning time. A verdict is only allowed when the sample is large enough to support it —
-      small samples produce "not yet decidable," never a quiet pass.</li>
+      the forecasts ran overconfident, I changed the process, not the scorekeeping.</li>
+      <li><strong>Kill clocks on powered samples.</strong> Products carry the kill tests I wrote
+      at planning time, and a verdict is only allowed when the sample is large enough to support
+      it. Small samples produce "not yet decidable," never a quiet pass — I don't kill work for
+      being unfinished; I kill it when a fair, adequately powered test proves it useless.</li>
       <li><strong>A corrections log.</strong> Every error — the system's or mine — is written down
-      the day it is caught, with the mechanism fix that follows from it. The log is why the same
+      the day it's caught, with the mechanism fix that follows from it. The log is why the same
       mistake rarely happens twice.</li>
       <li><strong>Coverage registration.</strong> Every project, published surface, and scheduled
-      job is registered in a coverage map, and audits verify that nothing exists the map does not
-      know about. Work that is not registered does not count as running.</li>
+      job is registered in a coverage map, and audits verify nothing exists that the map doesn't
+      know about. Work that isn't registered doesn't count as running.</li>
     </ul>
+
+    <p class="callout">The rule I hold the whole system to: a claim is true only when its effect
+    is verified at the surface it touches — code, live state, and output checked separately.
+    "Shipped" is not "works," and I built the gates because I kept catching the difference.</p>
 
     <h2>What it runs</h2>
     <p>The other projects in this portfolio are this system's output, each operated as a standing

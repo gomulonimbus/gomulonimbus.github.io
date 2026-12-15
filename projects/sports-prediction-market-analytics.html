@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sports Prediction Market Analytics Platform — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="A continuously running analytics platform over five live venue APIs that grades its own forecasts against settled outcomes: a 32,845-row graded outcome store, Brier calibration over 21,625+ forecasts, and family-level accounting.">
+<meta name="description" content="I built a continuously running analytics platform over five live venue APIs that grades its own forecasts against settled outcomes: a 32,845-row graded outcome store, Brier calibration over 21,625+ forecasts, and family-level accounting.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,51 +43,137 @@
   <section class="hero detail-hero">
     <h1>Sports Prediction Market Analytics Platform</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">A continuously running research platform that records its own forecasts,
-    then grades them against what actually happened — across five live data sources.</p>
+    <p class="tagline">I built a research platform that records its own forecasts, then grades
+    them against what actually happened — across five live data sources.</p>
+    <p class="hero-sub">I didn't build this to make predictions. I built it to find out whether
+    the predictions were any good — mine included — and to keep the evidence either way.</p>
   </section>
 
   <section class="detail">
     <h2>How it works</h2>
-    <p>The platform integrates live data via REST and WebSocket APIs from five venues — Kalshi,
-    Polymarket US, Novig, ProphetX, and Gemini — and normalizes them into one store. Every
-    forecast the system makes is written down with its reasoning and its inputs at the moment it
-    is made. When the underlying event settles, the outcome is captured and the forecast is
-    graded. Nothing is graded from memory, and nothing is quietly dropped: forecasts that cannot
-    be graded are classified and counted, not deleted.</p>
-    <p>Grading is done at the <strong>family level</strong>: related positions on the same
-    underlying event are grouped into a single family, so a cluster of correlated forecasts counts
-    once in the statistics instead of inflating the sample. That one accounting decision changes
-    most of the conclusions the data supports — in both directions.</p>
+    <p>I integrate live data via REST and WebSocket APIs from five venues — Kalshi, Polymarket
+    US, Novig, ProphetX, and Gemini — and normalize them into one store. Every forecast the
+    system makes is written down with its reasoning and its inputs at the moment it's made. When
+    the underlying event settles, I capture the outcome and grade the forecast against it.
+    Nothing is graded from memory, and nothing is quietly dropped: forecasts that can't be
+    graded are classified and counted, not deleted.</p>
+
+    <figure class="card diagram" aria-label="Diagram of the platform data flow from five venues to calibration">
+      <svg viewBox="0 0 720 292" role="img" aria-labelledby="flow-title flow-desc">
+        <title id="flow-title">Five venues, one grading pipeline</title>
+        <desc id="flow-desc">Five venue connectors feed a normalization stage, then an outcome store; settled outcomes flow to family-level grading and Brier calibration.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6b7889"></path>
+          </marker>
+        </defs>
+        <g>
+          <rect class="svg-node" x="12" y="10" width="140" height="36" rx="7"></rect>
+          <text class="svg-label" x="26" y="33">KALSHI</text>
+          <text class="svg-tiny" x="138" y="33" text-anchor="end">REST · WS</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="12" y="56" width="140" height="36" rx="7"></rect>
+          <text class="svg-label" x="26" y="79">POLYMARKET US</text>
+          <text class="svg-tiny" x="138" y="79" text-anchor="end">REST · WS</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="12" y="102" width="140" height="36" rx="7"></rect>
+          <text class="svg-label" x="26" y="125">NOVIG</text>
+          <text class="svg-tiny" x="138" y="125" text-anchor="end">REST · WS</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="12" y="148" width="140" height="36" rx="7"></rect>
+          <text class="svg-label" x="26" y="171">PROPHETX</text>
+          <text class="svg-tiny" x="138" y="171" text-anchor="end">REST · WS</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="12" y="194" width="140" height="36" rx="7"></rect>
+          <text class="svg-label" x="26" y="217">GEMINI</text>
+          <text class="svg-tiny" x="138" y="217" text-anchor="end">REST · WS</text>
+        </g>
+        <path class="svg-arrow" d="M152,28 C 190,28 186,110 216,118" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M152,74 C 185,74 188,116 216,120" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M152,120 L216,122" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M152,166 C 185,166 188,128 216,124" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M152,212 C 190,212 186,134 216,126" marker-end="url(#arr)"></path>
+        <rect class="svg-node" x="220" y="100" width="138" height="46" rx="8"></rect>
+        <text class="svg-label" x="289" y="121" text-anchor="middle">NORMALIZE</text>
+        <text class="svg-sub" x="289" y="136" text-anchor="middle">one schema · one store</text>
+        <path class="svg-arrow" d="M358,123 L420,123" marker-end="url(#arr)"></path>
+        <rect class="svg-node" x="424" y="100" width="150" height="46" rx="8"></rect>
+        <text class="svg-label" x="499" y="121" text-anchor="middle">OUTCOME STORE</text>
+        <text class="svg-sub" x="499" y="136" text-anchor="middle">settlements captured</text>
+        <path class="svg-arrow" d="M499,146 L499,188" marker-end="url(#arr)"></path>
+        <rect class="svg-node" x="424" y="190" width="150" height="46" rx="8"></rect>
+        <text class="svg-label" x="499" y="211" text-anchor="middle">FAMILY GRADING</text>
+        <text class="svg-sub" x="499" y="226" text-anchor="middle">correlated = one sample</text>
+        <path class="svg-arrow" d="M424,213 L362,213" marker-end="url(#arr)"></path>
+        <rect class="svg-node-accent" x="220" y="190" width="138" height="46" rx="8"></rect>
+        <text class="svg-label" x="289" y="211" text-anchor="middle">CALIBRATION</text>
+        <text class="svg-sub" x="289" y="226" text-anchor="middle">Brier · verdicts</text>
+        <text class="svg-sub" x="360" y="272" text-anchor="middle">every forecast is written down when it's made — grading never works from memory</text>
+      </svg>
+      <figcaption>The pipeline I run continuously. The venues are interchangeable inputs; the
+      part I care about is everything to the right of them — capture, grading, calibration.</figcaption>
+    </figure>
 
     <ul class="facts">
-      <li><b>5</b><span>venue connectors: Kalshi, Polymarket US, Novig, ProphetX, Gemini</span></li>
+      <li><b>5</b><span>venue connectors I built: Kalshi, Polymarket US, Novig, ProphetX, Gemini</span></li>
       <li><b>32,845</b><span>rows in the graded outcomes dataset</span></li>
       <li><b>21,625+</b><span>forecasts in the Brier calibration analysis</span></li>
-      <li><b>100+</b><span>pre-registered research rounds run against the data</span></li>
+      <li><b>100+</b><span>pre-registered research rounds I've run against the data</span></li>
     </ul>
+
+    <h2>The decision that changed the conclusions</h2>
+    <p>I grade at the <strong>family level</strong>: related positions on the same underlying
+    event are grouped into a single family, so a cluster of correlated forecasts counts once in
+    the statistics instead of inflating the sample. I made that change after catching my own
+    reports treating ten bets on the same game as ten independent pieces of evidence. They
+    aren't — and counting them as if they were flattered every conclusion downstream.</p>
+
+    <div class="grid versus">
+      <div class="card">
+        <h3>Counting every position separately</h3>
+        <p>Correlated forecasts stack up as independent samples. Sample sizes look large,
+        confidence looks earned, and a strategy riding one event looks like ten strategies
+        agreeing. I know because my early reports did exactly this.</p>
+      </div>
+      <div class="card win">
+        <h3>Family-level accounting</h3>
+        <p>One underlying event, one sample — however many positions reference it. The samples
+        get smaller and the conclusions get less flattering, and both of those are the point:
+        what's left is what the data actually supports.</p>
+      </div>
+    </div>
 
     <h2>The research program</h2>
     <ul>
       <li><strong>Pre-registration.</strong> Each research round states its hypothesis, its data
-      window, and its verdict criteria before it runs. Rounds that miss are recorded as misses.</li>
-      <li><strong>Out-of-sample validation.</strong> Verdicts are read on held-out windows only.
-      A pattern that only exists in the data it was found in is reported as exactly that.</li>
-      <li><strong>Calibration analysis.</strong> Forecast quality is measured with Brier scores
-      over the graded set, sliced by strategy, venue, and time period — including the slices where
-      the system's own forecasts score worse than the market consensus, which are the ones that
+      window, and its verdict criteria before it runs. Rounds that miss are recorded as misses —
+      I keep them, because a program that only reports its wins is marketing.</li>
+      <li><strong>Out-of-sample validation.</strong> I read verdicts on held-out windows only. A
+      pattern that exists solely in the data it was found in is reported as exactly that.</li>
+      <li><strong>Calibration analysis.</strong> I measure forecast quality with Brier scores
+      over the graded set, sliced by strategy, venue, and time period — including the slices
+      where my own forecasts score worse than the market consensus. Those are the slices that
       changed the design.</li>
-      <li><strong>Powered verdicts.</strong> A strategy is promoted or killed only when the graded
-      sample is large enough to support the call at a stated confidence level. Everything else
-      stays in accrual, visibly undecided.</li>
+      <li><strong>Powered verdicts.</strong> A strategy is promoted or killed only when the
+      graded sample is large enough to support the call at a stated confidence level.
+      Everything else stays in accrual, visibly undecided — I'd rather have an honest "not yet"
+      than a confident guess wearing a verdict's clothes.</li>
     </ul>
+
+    <p class="callout">The hardest lesson this platform taught me: a headline metric can look
+    healthy while the underlying results lose. That's why every verdict here is read on settled,
+    family-netted numbers — the least flattering accounting I can construct.</p>
 
     <h2>What it is for</h2>
     <p>The platform is a measurement instrument first. Its job is to find out which forecasting
-    claims survive contact with settled outcomes — and to keep the evidence, either way, in a form
-    that can be re-checked. It is operated by the <a href="ai-agent-systems.html">AI agent
-    system</a> described in this portfolio: agents run the collection and the research rounds, and
-    the grading machinery above is what keeps their conclusions honest.</p>
+    claims survive contact with settled outcomes — and to keep the evidence, either way, in a
+    form that can be re-checked. It's operated by the <a href="ai-agent-systems.html">AI agent
+    system</a> in this portfolio: agents run the collection and the research rounds, and the
+    grading machinery above is what keeps their conclusions — and mine — honest.</p>
   </section>
 </main>
 

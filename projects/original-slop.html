@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Original Slop — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="An AI-assisted short-story video channel on YouTube: stories written to a strict form, passed through a two-reader quality gate, rendered, and published automatically.">
+<meta name="description" content="I run an AI-assisted short-story video channel on YouTube: stories I write to a strict form, passed through a two-reader quality gate and a semantic frame check, rendered, and published automatically.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,38 +43,149 @@
   <section class="hero detail-hero">
     <h1>Original Slop</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">An AI-assisted short-story video channel on YouTube, run as a full creative
-    pipeline — draft to posted video with no manual step in the loop.</p>
+    <p class="tagline">I run an AI-assisted short-story video channel on YouTube as a full
+    creative pipeline — draft to posted video, with quality gates I built because I don't trust
+    a pipeline to judge its own output.</p>
   </section>
 
   <section class="detail">
-    <h2>The story system</h2>
-    <p>Episodes are not free-written. Each story is built from a written story system: a single
-    main idea, an emotional turn at the center of the premise, and a strict rule of three — three
-    movements, three named things, three resolving details, aligned across the same set. Classic
-    story shapes and archetypes are used as inspiration; the structure is the discipline.</p>
+    <h2>The story system I write to</h2>
+    <p>My episodes aren't free-written. I built a written story system and every story has to
+    satisfy it: one main idea, an emotional turn at the center of the premise — the heartbreak
+    comes first, ahead of the mechanics — and a strict rule of three. Classic story shapes and
+    archetypes are inspiration; the structure is the discipline. Stories run one to two minutes,
+    so every line has to earn its place.</p>
+
+    <div class="grid versus">
+      <div class="card">
+        <h3>Three movements</h3>
+        <p>The story moves in three beats — setup, turn, resolution. If a draft needs a fourth
+        movement to land, the premise is doing too much for the format, and I cut the premise,
+        not the rule.</p>
+      </div>
+      <div class="card">
+        <h3>Three named things</h3>
+        <p>Each story names three concrete things — objects, places, details the audience can
+        hold onto. They're the story's anchors, and they're chosen before the draft is written,
+        not decoration added after.</p>
+      </div>
+      <div class="card win">
+        <h3>Three resolving details</h3>
+        <p>The ending resolves through the same three things, transformed. The alignment is the
+        point: when the resolving details are the named things, the ending feels inevitable
+        instead of appended.</p>
+      </div>
+    </div>
+
     <p>Every draft is checked against that structure mechanically before anyone reads it: if the
-    three movements and the three details do not line up, the draft goes back, however good
+    three movements and the three details don't line up, the draft goes back — however good
     individual lines are.</p>
 
+    <ul class="facts">
+      <li><b>1–2 min</b><span>per episode — the format the story system is built for</span></li>
+      <li><b>3 · 3 · 3</b><span>movements, named things, resolving details — aligned, or the draft goes back</span></li>
+      <li><b>2</b><span>independent reader gates every draft must pass, on the exact draft</span></li>
+      <li><b>9</b><span>production stages from story system to publish — 4 of them are gates that can stop the line</span></li>
+    </ul>
+
     <h2>The two-reader gate</h2>
+    <p>A structure check proves a draft is well-formed, not that it works. So I gate on readers:</p>
     <ul>
       <li><strong>The blind read.</strong> A reader with no context beyond the draft itself reads
       it once and retells the story from memory. If the retelling loses the thread, the draft
-      fails — a story that only works when explained does not work.</li>
+      fails — a story that only works when explained doesn't work.</li>
       <li><strong>The directed read.</strong> A second reader reads for engagement: where
       attention would drop, what feels padded, what lands. Confusion anywhere is a fail, not a
       note.</li>
       <li><strong>Both must pass, on the exact draft.</strong> Any edit after the reads restarts
-      the gate. A premise that fails the blind read twice is retired, not revised forever.</li>
+      the gate. A premise that fails the blind read twice is retired, not revised forever — I'd
+      rather kill a premise than teach the pipeline to polish a weak one.</li>
     </ul>
 
-    <h2>Production and publishing</h2>
-    <p>A story that clears the gate is rendered — narration, visuals, captions — certified for
+    <h2>Production: where I added the gate I was missing</h2>
+    <p>A story that clears the readers is rendered — narration, visuals, captions — certified for
     loudness and format, and published automatically on a schedule by the
-    <a href="ai-agent-systems.html">agent system</a>. Episodes that do not meet the standard are
-    held, visibly, rather than posted to fill the calendar. The channel is the test of whether the
-    pipeline's taste machinery works: the gate, not the upload button, is the product.</p>
+    <a href="ai-agent-systems.html">agent system</a>. For a long time my certificate only
+    measured technical properties: caption timing, loudness, duration. Then I caught a posted
+    episode whose pictures contradicted its narration — the captions were perfectly in sync and
+    the visuals were telling a different story. Nothing in my pipeline compared the two.</p>
+    <p>So I built the missing gate: scene authoring now has to stage the concrete objects each
+    line names, and before anything can be staged for posting, frames sampled at each line's
+    midpoint are checked against what that line actually says. A subject that's absent or
+    contradicted fails the certificate and blocks the post. Episodes that don't meet the
+    standard are held, visibly — never posted to fill the calendar.</p>
+
+    <p class="callout">A held episode is a success of the system, not a failure of it. The
+    calendar is never a reason to post — the gates are the only reason anything goes up.</p>
+
+    <figure class="card diagram" aria-label="Diagram of the Original Slop production pipeline and its gates">
+      <svg viewBox="0 0 720 218" role="img" aria-labelledby="slop-title slop-desc">
+        <title id="slop-title">The production pipeline</title>
+        <desc id="slop-desc">Nine stages in two rows: story system, draft, lattice check, blind read, directed read, then render, semantic frame gate, certify, publish. Blue stages are gates that can block the pipeline.</desc>
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#6b7889"></path>
+          </marker>
+        </defs>
+        <g>
+          <rect class="svg-node" x="6" y="18" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="68" y="39" text-anchor="middle">STORY SYSTEM</text>
+          <text class="svg-sub" x="68" y="54" text-anchor="middle">form + archetypes</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="150" y="18" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="212" y="39" text-anchor="middle">DRAFT</text>
+          <text class="svg-sub" x="212" y="54" text-anchor="middle">1–2 minutes</text>
+        </g>
+        <g>
+          <rect class="svg-gate" x="294" y="18" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="356" y="39" text-anchor="middle">LATTICE CHECK</text>
+          <text class="svg-sub" x="356" y="54" text-anchor="middle">rule of three</text>
+        </g>
+        <g>
+          <rect class="svg-gate" x="438" y="18" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="500" y="39" text-anchor="middle">BLIND READ</text>
+          <text class="svg-sub" x="500" y="54" text-anchor="middle">retell from memory</text>
+        </g>
+        <g>
+          <rect class="svg-gate" x="582" y="18" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="644" y="39" text-anchor="middle">DIRECTED READ</text>
+          <text class="svg-sub" x="644" y="54" text-anchor="middle">engagement</text>
+        </g>
+        <path class="svg-arrow" d="M130,41 L148,41" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M274,41 L292,41" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M418,41 L436,41" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M562,41 L580,41" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M644,64 L644,94 L68,94 L68,116" marker-end="url(#arr)"></path>
+        <g>
+          <rect class="svg-node" x="6" y="118" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="68" y="139" text-anchor="middle">RENDER</text>
+          <text class="svg-sub" x="68" y="154" text-anchor="middle">voice · visuals</text>
+        </g>
+        <g>
+          <rect class="svg-gate" x="150" y="118" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="212" y="139" text-anchor="middle">FRAME GATE</text>
+          <text class="svg-sub" x="212" y="154" text-anchor="middle">frames vs. lines</text>
+        </g>
+        <g>
+          <rect class="svg-node" x="294" y="118" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="356" y="139" text-anchor="middle">CERTIFY</text>
+          <text class="svg-sub" x="356" y="154" text-anchor="middle">loudness · format</text>
+        </g>
+        <g>
+          <rect class="svg-node-accent" x="438" y="118" width="124" height="46" rx="8"></rect>
+          <text class="svg-label" x="500" y="139" text-anchor="middle">PUBLISH</text>
+          <text class="svg-sub" x="500" y="154" text-anchor="middle">scheduled · automatic</text>
+        </g>
+        <path class="svg-arrow" d="M130,141 L148,141" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M274,141 L292,141" marker-end="url(#arr)"></path>
+        <path class="svg-arrow" d="M418,141 L436,141" marker-end="url(#arr)"></path>
+        <text class="svg-sub" x="360" y="196" text-anchor="middle">blue stages are gates — each one can stop the line, and a held episode stays held</text>
+      </svg>
+      <figcaption>Draft to posted video. Four of the nine stages exist purely to say no — the
+      channel is my test of whether the taste machinery works, and the gates, not the upload
+      button, are the product.</figcaption>
+    </figure>
   </section>
 </main>
 

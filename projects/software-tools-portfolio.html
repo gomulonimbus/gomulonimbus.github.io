@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Software Tools Portfolio — Eric Yang · Gomulonimbus</title>
-<meta name="description" content="Small census and audit tools for the platforms teams already use, produced by a repeatable factory pattern: intake gate, build, ground-truth drill, listing package, and a pre-registered kill clock.">
+<meta name="description" content="I run a small product factory: census and audit tools for the platforms teams already use, produced by a repeatable pattern — intake gate, build, ground-truth drill, listing package, pre-registered kill clock. 100+ products so far.">
 <script>
 /* Pre-paint arming for the scroll-driven box build (build.js): hide
    the managed elements until build.js applies the true scroll state,
@@ -43,45 +43,84 @@
   <section class="hero detail-hero">
     <h1>Software Tools Portfolio</h1>
     <div class="hero-rule" aria-hidden="true"></div>
-    <p class="tagline">Small, focused software products — census and audit tools that surface the
-    stale, dormant, and orphaned records hiding inside the platforms teams already use.</p>
+    <p class="tagline">I run a small product factory: focused census and audit tools that surface
+    the stale, dormant, and orphaned records hiding inside the platforms teams already use.</p>
   </section>
 
   <section class="detail">
-    <h2>The pattern</h2>
-    <p>Every product in this portfolio is a variation on one idea: the data inside a working
-    platform quietly rots. Records go stale, accounts go dormant, products are orphaned — and the
-    platform's own interface has no view that shows it. A census tool reads the platform's data
-    through its documented API, applies a precise staleness rule per record, and produces a report
-    the owner can act on. The products differ by platform — CRMs, project trackers, commerce and
-    community platforms, cloud IAM — and share everything else.</p>
+    <h2>The idea every product is a variation on</h2>
+    <p>The data inside a working platform quietly rots. Records go stale, accounts go dormant,
+    products get orphaned — and the platform's own interface has no view that shows it. So my
+    tools read a platform's data through its documented API, apply a precise staleness rule to
+    every record, and produce a report the owner can act on. The products differ by platform —
+    CRMs, project trackers, commerce and community platforms, cloud IAM — and share everything
+    else: the same ingestion discipline, the same rules-engine shape, the same report.</p>
+    <p>Examples from the line: a dispute-evidence packet builder for Stripe sellers, a drift
+    auditor that flags Figma files diverging from their source, a CODEOWNERS auditor for GitHub
+    repositories, and stale-record censuses for CRM and community platforms. Different surfaces,
+    one pattern.</p>
+
+    <ul class="facts">
+      <li><b>100+</b><span>products I've designed, built, and gate-tested through the factory</span></li>
+      <li><b>5</b><span>stages every product passes through — no stage is skippable</span></li>
+      <li><b>3</b><span>questions at the intake gate; most candidates fail one and are never built</span></li>
+      <li><b>0</b><span>fields read beyond each platform's documented API surface — a strict allowlist, enforced in code</span></li>
+    </ul>
 
     <h2>The factory: five stages, every time</h2>
-    <ol>
-      <li><strong>Intake gate.</strong> Before anything is built, three questions are answered
+    <ol class="flow">
+      <li><strong>Intake gate.</strong> Before I build anything, three questions get answered
       from the platform's own published text: does a real payment route exist (a stated fee or
       revenue share, in the platform's own words)? Does the documented API expose the fields the
       census needs? Do at least two paid products in the same class already exist? A platform
       that fails any leg is parked unbuilt — most candidates die here, by design.</li>
       <li><strong>Build.</strong> The tool itself: ingestion restricted to the documented API
       surface, a strict field allowlist so nothing extra is ever read or stored, the rules
-      engine, and the report.</li>
-      <li><strong>Drill.</strong> The finished tool is exercised against pre-recorded ground truth
+      engine, and the report. Where a platform's documentation doesn't expose a field a rule
+      needs, the rule reports "unverifiable" per record — I never let the tool guess.</li>
+      <li><strong>Drill.</strong> I exercise the finished tool against pre-recorded ground truth
       with fresh fixtures it has never seen. Defects found here are fixed, regression-tested, and
       re-drilled before the product moves on.</li>
-      <li><strong>Listing package.</strong> A complete marketplace listing — description, pricing,
-      assets — is prepared and checked, ready for the platform's own review process.</li>
-      <li><strong>Kill clock.</strong> Each product carries the kill test written before it was
-      built. After publication, the clock runs on a fixed window and the verdict is read from
-      actual results — a product that misses its bar is killed, not carried.</li>
+      <li><strong>Listing package.</strong> A complete marketplace listing — description,
+      pricing, assets — prepared and checked, ready for the platform's own review process.</li>
+      <li><strong>Kill clock.</strong> Each product carries the kill test I wrote before I built
+      it. After publication, the clock runs on a fixed window and the verdict is read from actual
+      results — a product that misses its bar is killed, not carried.</li>
     </ol>
 
+    <p class="callout">The intake gate is the stage I'm proudest of. Building is the expensive
+    part, so the cheapest quality decision is refusing to build — and I make that refusal from
+    the platform's own documents, before a single line of code exists.</p>
+
+    <figure class="card diagram" aria-label="Diagram of the product factory funnel: many candidates narrow through five stages">
+      <svg viewBox="0 0 720 262" role="img" aria-labelledby="factory-title factory-desc">
+        <title id="factory-title">The factory funnel</title>
+        <desc id="factory-desc">Six narrowing bands: candidates, intake gate, build, drill, listing package, kill clock — most candidates leave at the intake gate.</desc>
+        <rect class="svg-node" x="80" y="8" width="560" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="29" text-anchor="middle">CANDIDATES</text>
+        <rect class="svg-gate" x="125" y="48" width="470" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="69" text-anchor="middle">INTAKE GATE — MOST LEAVE HERE</text>
+        <rect class="svg-node" x="165" y="88" width="390" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="109" text-anchor="middle">BUILD</text>
+        <rect class="svg-node" x="200" y="128" width="320" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="149" text-anchor="middle">DRILL</text>
+        <rect class="svg-node" x="230" y="168" width="260" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="189" text-anchor="middle">LISTING PACKAGE</text>
+        <rect class="svg-node-accent" x="255" y="208" width="210" height="32" rx="7"></rect>
+        <text class="svg-label" x="360" y="229" text-anchor="middle">KILL CLOCK</text>
+        <text class="svg-sub" x="360" y="256" text-anchor="middle">the funnel is the quality strategy: width is spent at the cheap end, never the expensive one</text>
+      </svg>
+      <figcaption>Every product crosses the same funnel. The width at the top is deliberate —
+      candidates are cheap; builds are not.</figcaption>
+    </figure>
+
     <h2>Why a factory</h2>
-    <p>The pattern is the same pipeline the <a href="ai-agent-systems.html">agent system</a> runs
-    for everything — plan, sealed forecast, build, review, drill, verified landing — specialized
-    for small products. That is what makes the volume possible: the pipeline has designed, built,
-    and gate-tested 100+ software products, and the intake gate is what keeps that volume honest,
-    by refusing to build the ones whose own platform's text says they cannot work.</p>
+    <p>Because the pattern is the same pipeline the <a href="ai-agent-systems.html">agent
+    system</a> runs for everything — plan, sealed forecast, build, review, drill, verified
+    landing — specialized for small products. That's what makes the volume possible: I don't
+    get faster by cutting corners, I get faster because the corners are pre-cut. And the intake
+    gate is what keeps the volume honest, by refusing to build the products whose own platform's
+    text says they cannot work.</p>
   </section>
 </main>
 
