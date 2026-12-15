@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent Systems — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="A personal multi-agent operation: one director coordinating specialized agents and scheduled automation across four machines, with pre-registered kill tests, sealed forecasts, peer-review gates, and deterministic health checks.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>AI Agent Systems</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">A personal multi-agent operation: one director coordinating specialized agents
+    and scheduled automation across a cluster of four machines, running around the clock.</p>
+    <p class="hero-sub">This is the system behind everything else in this portfolio. The other five
+    projects are its products — designed, built, tested, and operated through the pipeline
+    described below.</p>
+  </section>
+
+  <section class="detail">
+    <h2>What it is</h2>
+    <p>Most AI tooling is a conversation: one prompt, one answer, nothing persists. This system is
+    built the opposite way — as a standing operation. A single directing agent holds the plan and
+    the standards; specialized worker agents execute scoped tasks; deterministic programs (not
+    agents) run the repetitive checks and schedules. Work proceeds in capped 20-minute stints
+    that chain automatically, each stint picking up from durable on-disk state, so the operation
+    survives interruptions, machine restarts, and its own mistakes.</p>
+    <p>I set the direction and judge the outcomes. The system does the work — research sweeps,
+    software builds, data pipelines, video production — and, just as importantly, it keeps the
+    records that let every claim it makes be checked later.</p>
+
+    <ul class="facts">
+      <li><b>4</b><span>machines in the cluster the operation runs across</span></li>
+      <li><b>100+</b><span>software products designed, built, and gate-tested through the pipeline</span></li>
+      <li><b>20 min</b><span>cap on every work stint; longer work chains automatically</span></li>
+      <li><b>24/7</b><span>scheduled cycles and health checks run around the clock</span></li>
+    </ul>
+
+    <h2>How a piece of work flows</h2>
+    <ol>
+      <li><strong>Intake.</strong> Work enters as a scoped task with a named deliverable and a
+      completion condition — something observable that means "done," not a promise.</li>
+      <li><strong>Plan, with the kill test written first.</strong> Every build starts from a
+      written plan that includes a pre-registered kill test: the exact conditions under which the
+      product is judged a failure, fixed before any work begins.</li>
+      <li><strong>Forecast, sealed.</strong> Before a build is dispatched, a forecast is recorded:
+      a predicted probability that it ships without rework, plus its single most likely failure
+      mode. The forecast is sealed before the work starts and scored against the outcome
+      afterwards.</li>
+      <li><strong>Build.</strong> A worker agent executes the plan in capped stints, writing its
+      results to disk as it goes, so a successor can continue from the files alone.</li>
+      <li><strong>Peer-review gate.</strong> Independent agents review the result against the
+      plan. A build counts as done only when a reviewer who did not do the work agrees it meets
+      the plan — disagreements are settled on evidence.</li>
+      <li><strong>Artifact drill.</strong> Finished software is exercised against pre-recorded
+      ground truth with fresh fixtures it has never seen. A defect found by the drill goes back
+      for a fix, a regression test, and a re-drill.</li>
+      <li><strong>Landing, verified.</strong> Completed work is entered in a landing register and
+      verified on the real surface it affects. A result counts when its effect is read back, not
+      when a report says it happened.</li>
+    </ol>
+
+    <h2>The machinery that keeps it honest</h2>
+    <ul>
+      <li><strong>Deterministic checkers.</strong> A heartbeat written in plain code — no agent
+      involved — checks services, disks, queues, and scheduled jobs every few minutes. Code
+      cannot be talked out of a failure, and a missed check is itself an alert.</li>
+      <li><strong>Forecast-vs-outcome scoring.</strong> Every sealed forecast is eventually paired
+      with its outcome, so the operation's calibration is a measured number, not a feeling. Where
+      the forecasts were overconfident, the process changed.</li>
+      <li><strong>Kill clocks on powered samples.</strong> Products carry the kill tests written
+      at planning time. A verdict is only allowed when the sample is large enough to support it —
+      small samples produce "not yet decidable," never a quiet pass.</li>
+      <li><strong>A corrections log.</strong> Every error — the system's or mine — is written down
+      the day it is caught, with the mechanism fix that follows from it. The log is why the same
+      mistake rarely happens twice.</li>
+      <li><strong>Coverage registration.</strong> Every project, published surface, and scheduled
+      job is registered in a coverage map, and audits verify that nothing exists the map does not
+      know about. Work that is not registered does not count as running.</li>
+    </ul>
+
+    <h2>What it runs</h2>
+    <p>The other projects in this portfolio are this system's output, each operated as a standing
+    pipeline rather than a one-off build:</p>
+    <ul>
+      <li><a href="sports-prediction-market-analytics.html">Sports Prediction Market Analytics
+      Platform</a> — its research program: continuous data collection, pre-registered strategy
+      rounds, and forecast calibration.</li>
+      <li><a href="original-slop.html">Original Slop</a> — a creative pipeline: story generation,
+      a two-reader quality gate, rendering, and scheduled publishing.</li>
+      <li><a href="asymptote.html">Asymptote</a> — a factual pipeline: sourced timelines,
+      independent fact-checks, and true-3D rendering.</li>
+      <li><a href="software-tools-portfolio.html">Software Tools Portfolio</a> — its product
+      factory: the intake-gate, build, drill, and listing pattern run at volume.</li>
+      <li><a href="livestream-clipping-pipeline.html">Livestream Clipping Pipeline</a> — a media
+      pipeline: recording, moment detection, editing, and publishing on a schedule.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>

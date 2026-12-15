@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asymptote — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="A factual timeline channel rendered in true 3D: one capability per video, every historical entry carrying a checkable source and passing an independent fact-check before render.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>Asymptote</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">A factual timeline channel rendered in true 3D — one capability per video,
+    every entry sourced and fact-checked before it is rendered.</p>
+  </section>
+
+  <section class="detail">
+    <h2>The format</h2>
+    <p>Each video takes one human capability — how much computing power, how long a bridge, how
+    deep a mine, how high a descent — and walks its full timeline: the earliest records first,
+    entry by entry, to the present day, with clearly labeled projections beyond it. The shape of
+    the curve is the story: long flat centuries, then the bend.</p>
+
+    <h2>The render pipeline</h2>
+    <p>Timelines are rendered in a real 3D scene — geometry, lighting, and camera work, with a
+    distinct scene per era — not assembled from flat cards. An earlier flat version of the format
+    was built, judged against the standard the channel is aiming at, and discarded; the 3D
+    pipeline replaced it. Renders pass a visual quality gate against a reference standard before
+    a video counts as finished, and a technical certification (resolution, loudness, duration)
+    before it counts as publishable.</p>
+
+    <h2>The fact-check</h2>
+    <ul>
+      <li><strong>Every entry carries a checkable source.</strong> A timeline entry without a
+      source a viewer could verify does not render.</li>
+      <li><strong>Independent fact-check before render.</strong> A checker who did not assemble
+      the timeline verifies each entry against its source. Corrections are made in place and
+      recorded; entries that cannot be verified are rejected, not softened.</li>
+      <li><strong>Projections are labeled as projections.</strong> Estimated future entries are
+      marked as estimates in the video itself, never blended into the historical record.</li>
+    </ul>
+
+    <p>The channel is in production, operated end to end by the
+    <a href="ai-agent-systems.html">agent system</a>: research, fact-check, render, and
+    certification each run as their own gated stage.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>

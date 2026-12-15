@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Original Slop — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="An AI-assisted short-story video channel on YouTube: stories written to a strict form, passed through a two-reader quality gate, rendered, and published automatically.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>Original Slop</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">An AI-assisted short-story video channel on YouTube, run as a full creative
+    pipeline — draft to posted video with no manual step in the loop.</p>
+  </section>
+
+  <section class="detail">
+    <h2>The story system</h2>
+    <p>Episodes are not free-written. Each story is built from a written story system: a single
+    main idea, an emotional turn at the center of the premise, and a strict rule of three — three
+    movements, three named things, three resolving details, aligned across the same set. Classic
+    story shapes and archetypes are used as inspiration; the structure is the discipline.</p>
+    <p>Every draft is checked against that structure mechanically before anyone reads it: if the
+    three movements and the three details do not line up, the draft goes back, however good
+    individual lines are.</p>
+
+    <h2>The two-reader gate</h2>
+    <ul>
+      <li><strong>The blind read.</strong> A reader with no context beyond the draft itself reads
+      it once and retells the story from memory. If the retelling loses the thread, the draft
+      fails — a story that only works when explained does not work.</li>
+      <li><strong>The directed read.</strong> A second reader reads for engagement: where
+      attention would drop, what feels padded, what lands. Confusion anywhere is a fail, not a
+      note.</li>
+      <li><strong>Both must pass, on the exact draft.</strong> Any edit after the reads restarts
+      the gate. A premise that fails the blind read twice is retired, not revised forever.</li>
+    </ul>
+
+    <h2>Production and publishing</h2>
+    <p>A story that clears the gate is rendered — narration, visuals, captions — certified for
+    loudness and format, and published automatically on a schedule by the
+    <a href="ai-agent-systems.html">agent system</a>. Episodes that do not meet the standard are
+    held, visibly, rather than posted to fill the calendar. The channel is the test of whether the
+    pipeline's taste machinery works: the gate, not the upload button, is the product.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>

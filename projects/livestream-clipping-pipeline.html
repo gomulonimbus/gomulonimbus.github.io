@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livestream Clipping Pipeline — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="An automated clipping pipeline for livestreams: scheduled recording, moment detection, editing, and publishing, run across multiple machines with its own health checks and recovery.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>Livestream Clipping Pipeline</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">An automated clipping pipeline for livestreams — record, detect, render,
+    publish — run as a scheduled system across multiple machines.</p>
+  </section>
+
+  <section class="detail">
+    <h2>The loop</h2>
+    <ol>
+      <li><strong>Record.</strong> A rotation of livestreams is recorded on a schedule, across
+      more than one machine, so a single machine's failure does not silently lose a session.</li>
+      <li><strong>Detect.</strong> Recorded segments are scanned for candidate moments — the
+      stretches worth clipping — and each candidate becomes a written clip plan with its source
+      segment and boundaries recorded.</li>
+      <li><strong>Render.</strong> Planned clips are cut and rendered to short-form format. A clip
+      that cannot be understood on its own is not published; intelligibility is the bar, not
+      volume alone.</li>
+      <li><strong>Publish.</strong> Finished clips are posted on a schedule by the publishing
+      stage, and each post is verified on the platform itself — a clip counts as published when
+      it is publicly visible, not when the uploader reports success.</li>
+    </ol>
+
+    <h2>Running it</h2>
+    <p>The pipeline is a standing system, not a script run by hand: scheduled cycles drive the
+    recording rotation and the publishing queue, health checks watch each stage, and failures are
+    diagnosed from the stage's own logs before anything is restarted. It is operated by the
+    <a href="ai-agent-systems.html">agent system</a> — the same machinery of registered work,
+    verified landings, and corrections that runs the rest of this portfolio, applied to media.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>

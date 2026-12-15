@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Tools Portfolio — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="Small census and audit tools for the platforms teams already use, produced by a repeatable factory pattern: intake gate, build, ground-truth drill, listing package, and a pre-registered kill clock.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>Software Tools Portfolio</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">Small, focused software products — census and audit tools that surface the
+    stale, dormant, and orphaned records hiding inside the platforms teams already use.</p>
+  </section>
+
+  <section class="detail">
+    <h2>The pattern</h2>
+    <p>Every product in this portfolio is a variation on one idea: the data inside a working
+    platform quietly rots. Records go stale, accounts go dormant, products are orphaned — and the
+    platform's own interface has no view that shows it. A census tool reads the platform's data
+    through its documented API, applies a precise staleness rule per record, and produces a report
+    the owner can act on. The products differ by platform — CRMs, project trackers, commerce and
+    community platforms, cloud IAM — and share everything else.</p>
+
+    <h2>The factory: five stages, every time</h2>
+    <ol>
+      <li><strong>Intake gate.</strong> Before anything is built, three questions are answered
+      from the platform's own published text: does a real payment route exist (a stated fee or
+      revenue share, in the platform's own words)? Does the documented API expose the fields the
+      census needs? Do at least two paid products in the same class already exist? A platform
+      that fails any leg is parked unbuilt — most candidates die here, by design.</li>
+      <li><strong>Build.</strong> The tool itself: ingestion restricted to the documented API
+      surface, a strict field allowlist so nothing extra is ever read or stored, the rules
+      engine, and the report.</li>
+      <li><strong>Drill.</strong> The finished tool is exercised against pre-recorded ground truth
+      with fresh fixtures it has never seen. Defects found here are fixed, regression-tested, and
+      re-drilled before the product moves on.</li>
+      <li><strong>Listing package.</strong> A complete marketplace listing — description, pricing,
+      assets — is prepared and checked, ready for the platform's own review process.</li>
+      <li><strong>Kill clock.</strong> Each product carries the kill test written before it was
+      built. After publication, the clock runs on a fixed window and the verdict is read from
+      actual results — a product that misses its bar is killed, not carried.</li>
+    </ol>
+
+    <h2>Why a factory</h2>
+    <p>The pattern is the same pipeline the <a href="ai-agent-systems.html">agent system</a> runs
+    for everything — plan, sealed forecast, build, review, drill, verified landing — specialized
+    for small products. That is what makes the volume possible: the pipeline has designed, built,
+    and gate-tested 100+ software products, and the intake gate is what keeps that volume honest,
+    by refusing to build the ones whose own platform's text says they cannot work.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sports Prediction Market Analytics Platform — Eric Yang · Gomulonimbus</title>
+<meta name="description" content="A continuously running analytics platform over five live venue APIs that grades its own forecasts against settled outcomes: a 32,845-row graded outcome store, Brier calibration over 21,625+ forecasts, and family-level accounting.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<canvas id="swarm" aria-hidden="true"></canvas>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html">Gomulonimbus</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="back-row"><a class="back-link" href="../index.html#projects">← All projects</a></p>
+
+  <section class="hero detail-hero">
+    <h1>Sports Prediction Market Analytics Platform</h1>
+    <div class="hero-rule" aria-hidden="true"></div>
+    <p class="tagline">A continuously running research platform that records its own forecasts,
+    then grades them against what actually happened — across five live data sources.</p>
+  </section>
+
+  <section class="detail">
+    <h2>How it works</h2>
+    <p>The platform integrates live data via REST and WebSocket APIs from five venues — Kalshi,
+    Polymarket US, Novig, ProphetX, and Gemini — and normalizes them into one store. Every
+    forecast the system makes is written down with its reasoning and its inputs at the moment it
+    is made. When the underlying event settles, the outcome is captured and the forecast is
+    graded. Nothing is graded from memory, and nothing is quietly dropped: forecasts that cannot
+    be graded are classified and counted, not deleted.</p>
+    <p>Grading is done at the <strong>family level</strong>: related positions on the same
+    underlying event are grouped into a single family, so a cluster of correlated forecasts counts
+    once in the statistics instead of inflating the sample. That one accounting decision changes
+    most of the conclusions the data supports — in both directions.</p>
+
+    <ul class="facts">
+      <li><b>5</b><span>venue connectors: Kalshi, Polymarket US, Novig, ProphetX, Gemini</span></li>
+      <li><b>32,845</b><span>rows in the graded outcomes dataset</span></li>
+      <li><b>21,625+</b><span>forecasts in the Brier calibration analysis</span></li>
+      <li><b>100+</b><span>pre-registered research rounds run against the data</span></li>
+    </ul>
+
+    <h2>The research program</h2>
+    <ul>
+      <li><strong>Pre-registration.</strong> Each research round states its hypothesis, its data
+      window, and its verdict criteria before it runs. Rounds that miss are recorded as misses.</li>
+      <li><strong>Out-of-sample validation.</strong> Verdicts are read on held-out windows only.
+      A pattern that only exists in the data it was found in is reported as exactly that.</li>
+      <li><strong>Calibration analysis.</strong> Forecast quality is measured with Brier scores
+      over the graded set, sliced by strategy, venue, and time period — including the slices where
+      the system's own forecasts score worse than the market consensus, which are the ones that
+      changed the design.</li>
+      <li><strong>Powered verdicts.</strong> A strategy is promoted or killed only when the graded
+      sample is large enough to support the call at a stated confidence level. Everything else
+      stays in accrual, visibly undecided.</li>
+    </ul>
+
+    <h2>What it is for</h2>
+    <p>The platform is a measurement instrument first. Its job is to find out which forecasting
+    claims survive contact with settled outcomes — and to keep the evidence, either way, in a form
+    that can be re-checked. It is operated by the <a href="ai-agent-systems.html">AI agent
+    system</a> described in this portfolio: agents run the collection and the research rounds, and
+    the grading machinery above is what keeps their conclusions honest.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>© 2026 Eric Yang · Gomulonimbus</p>
+  </div>
+</footer>
+
+<script src="../swarm.js" defer></script>
+</body>
+</html>
