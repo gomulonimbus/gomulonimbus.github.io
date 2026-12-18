@@ -29,24 +29,29 @@ body {
 
 ::selection { background: rgba(108, 182, 255, 0.28); }
 
-/* Scroll-scrubbed bounding-box build (build.js): the top of the page
-   is always the finished page — the hero and everything above the
-   fold renders built, with no build window. Below the fold, each
-   element builds as scrolling reaches it, its window anchored to
-   its own position. Only for motion-OK fine-pointer visitors —
-   everyone else, and no-JS, gets the plain static page. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+/* Viewport-triggered bounding-box build (build.js, v12): each
+   managed element has a fixed build duration and its animation
+   fires once, when the element enters the viewport
+   (IntersectionObserver) — elements on screen at load build on
+   load, elements below the fold wait in their pre-animation state
+   until they arrive, and a finished element stays finished.
+   For every motion-OK visitor, phones and tablets included — the
+   v11 fine-pointer condition disarmed the effect on all touch
+   devices; the only gate is the visitor's reduced-motion
+   preference. Everyone else, and no-JS, gets the plain page. */
+@media (prefers-reduced-motion: no-preference) {
   /* First frame: the inline head script adds .bx to <html> before
-     first paint (only when the effect will run); the below-fold
-     managed elements start hidden so no frame shows one before its
-     build state. build.js removes .bx in the same synchronous block
-     that applies the true scroll state; if build.js fails to load,
-     the head script's fallback timer removes .bx instead. No-JS
-     never gets .bx, so nothing here can hide the plain page.
-     Hero content is deliberately NOT in the hide set — and the
-     override below beats the generic `main p` rule for hero
-     paragraphs — so the top of the page is never hidden or ghosted,
-     not even for one frame. */
+     first paint (only when the effect will run); the managed
+     elements start hidden so no frame shows one before its build
+     state. build.js removes .bx in the same synchronous block that
+     sets the initial pre-animation state; if build.js fails to
+     load, the head script's fallback timer removes .bx instead.
+     No-JS never gets .bx, so nothing here can hide the plain page.
+     The override below keeps hero paragraphs visible during the
+     pre-paint window itself, so the top of the page is never blank
+     while build.js loads; once build.js runs, hero paragraphs are
+     managed like every other element — under v11 they animate on
+     load, as any on-screen element does. */
   html.bx main h2, html.bx main .card, html.bx main p, html.bx main li,
   html.bx .site-footer { opacity: 0; }
   html.bx .hero p { opacity: 1; }
@@ -77,6 +82,14 @@ body {
   inset: 0;
   background: #3b3d42;
 }
+
+/* Panels grammar (build.js v12): the box clips its two placeholder
+   panels while they slide in from above and below to meet at the
+   middle seam. */
+.bx-box.bx-panels { overflow: hidden; }
+
+.bx-fill.bx-half-t { inset: 0 0 50% 0; }
+.bx-fill.bx-half-b { inset: 50% 0 0 0; }
 
 .bx-h {
   position: absolute;

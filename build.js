@@ -89,19 +89,69 @@
  *
  * Standing rails: the box layer is pointer-events:none and
  * aria-hidden; with JS off nothing here runs and the page is simply
- * present; prefers-reduced-motion or a coarse/touch pointer disables
- * the whole effect (no boxes) via the gate below, and a mid-session
- * switch to reduced motion tears everything down (every element is
- * left in its plain, built state). */
+ * present; prefers-reduced-motion disables the whole effect (no
+ * boxes) via the gate below, and a mid-session switch to reduced
+ * motion tears everything down (every element is left in its plain,
+ * built state).
+ *
+ * V12 changes (the site owner's direction, 2026-12-18):
+ *
+ * 1. MOBILE. Through v11 the effect was disarmed on every touch
+ *    device by a gate keyed on "(hover: hover) and (pointer: fine)"
+ *    — in this file's early return, in style.css's pre-paint media
+ *    query, and in each page's inline arming script. Every phone and
+ *    tablet browser reports a coarse pointer (and usually no hover),
+ *    so all three layers agreed the effect should not run and mobile
+ *    visitors got the plain static page with no build at all.
+ *    Nothing in the effect needs a fine pointer — it is an
+ *    IntersectionObserver, a rAF clock, and DOM boxes; there is no
+ *    hover interaction anywhere in it. The pointer/hover condition
+ *    is removed from all three layers. The one gate that remains is
+ *    prefers-reduced-motion: an explicit accessibility preference of
+ *    the visitor's, on any device class, and not the owner's call to
+ *    override.
+ * 2. VARIETY. Through v11 every element built the same way: one
+ *    diagonal box drag, varied only by its seeded spawn corner. V12
+ *    gives the build four motion grammars in the same visual
+ *    language — same placeholder fill, same 1px #0D99FF outline,
+ *    same white corner handles, same "W x H" badge, same phase split
+ *    (assemble / hold / materialize / chrome fade), same easings:
+ *      - drag:   the original diagonal drag (cards, seeded variant A;
+ *                the footer).
+ *      - panels: the box outline stands at full size while two
+ *                placeholder panels slide in from above and below
+ *                and meet at the middle seam (cards, seeded
+ *                variant B — a card grid mixes drag and panels).
+ *      - rise:   a full-size box starts one step below its element
+ *                and rises into place; list items rise in sequence
+ *                (a per-sibling stagger), so a list stacks up item
+ *                by item (paragraphs and list items).
+ *      - draw:   the box sweeps horizontally at full height, its
+ *                leading edge drawing across the element like a line
+ *                being ruled, the badge counting the width as it
+ *                goes (section headings; the hero rule, which is a
+ *                literal line, draws itself).
+ *    The grammar is a property of the element kind (with the seeded
+ *    split for cards), assigned where the element is registered.
+ * 3. TIMING. The fixed duration drops from 1200 ms to 720 ms and the
+ *    staggers shrink with it (cards 0 / 60 / 120 ms by column, list
+ *    items 70 ms per sibling, capped), so the whole initial viewport
+ *    — whose elements all fire at load — finishes building within
+ *    about a second of page load: long enough to watch the page
+ *    assemble, never long enough to wait on. Scroll-entered sections
+ *    build on the same clock at the same pacing. */
 (function () {
   "use strict";
 
   // Disarm the head script's fallback timer: this script is alive.
   window.__bxLive = true;
 
+  // The only gate is the visitor's own reduced-motion preference
+  // (v12: the v11 fine-pointer condition disarmed the effect on
+  // every phone and tablet — see the header. The effect has no
+  // pointer interaction, so pointer class is not a condition.)
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-  if (reduceMotion.matches || !finePointer.matches) {
+  if (reduceMotion.matches) {
     document.documentElement.classList.remove("bx");
     return;
   }
@@ -120,10 +170,12 @@
   var FADE_START = 0.85;
 
   // The fixed build duration: every element's animation, from the
-  // moment it fires, runs exactly this long (plus its start stagger,
-  // for cards). Set once, here — the animation time is a property of
-  // the element, never of the scroll position.
-  var DURATION_MS = 1200;
+  // moment it fires, runs exactly this long (plus its start stagger).
+  // Set once, here — the animation time is a property of the
+  // element, never of the scroll position. V12: 720 ms, so a full
+  // viewport of elements firing together at load — the longest
+  // stagger is 180 ms — is completely built within about a second.
+  var DURATION_MS = 720;
 
   var BLUE = "13,153,255"; // #0D99FF, the original's selection color
 
@@ -164,30 +216,48 @@
     var d = dirFor(managed.length);
     var m = {
       el: el, kind: kind, p: 0,
+      anim: opts.anim || "drag",
       delay: opts.delay || 0,
       dir: d.dir, sx: d.sx, sy: d.sy,
       docTop: 0, w: 0, h: 0,
       started: false, done: false, t0: 0,
-      box: null, fill: null, handles: null, badge: null, badgeText: "",
+      box: null, fill: null, fill2: null, handles: null, badge: null, badgeText: "",
     };
     managed.push(m);
     return m;
   }
 
+  /* Motion grammar per element kind (v12 variety — see the header):
+   * headings and the hero rule draw; cards split by their seeded
+   * direction between drag and panels so a grid mixes both;
+   * paragraphs rise; list items rise in sequence (delay grows by
+   * sibling position, so a list stacks up item by item); the footer
+   * assembles from panels. */
   var generic = document.querySelectorAll("main h2, main .card, main p, main li, main .hero-rule, .site-footer");
   var cardCount = 0;
+  var liSiblings = new Map();
   for (var gi = 0; gi < generic.length; gi++) {
     var gel = generic[gi];
     var nested = managed.some(function (m) { return m.el.contains && m.el.contains(gel); });
     if (nested) continue;
     if (gel.classList && gel.classList.contains("card")) {
       var col = cardCount % 3;
-      addManaged(gel, "card", { delay: col * 90 });
+      var variant = dirFor(cardCount).dir % 2; // deterministic per card
+      addManaged(gel, "card", { delay: col * 50, anim: variant === 0 ? "drag" : "panels" });
       cardCount++;
     } else if (gel.classList && gel.classList.contains("hero-rule")) {
-      addManaged(gel, "rule", {});
+      addManaged(gel, "rule", { anim: "draw" });
+    } else if (gel.tagName === "H2") {
+      addManaged(gel, "heading", { anim: "draw" });
+    } else if (gel.tagName === "LI") {
+      var parent = gel.parentNode;
+      var sib = liSiblings.get(parent) || 0;
+      liSiblings.set(parent, sib + 1);
+      addManaged(gel, "item", { anim: "rise", delay: Math.min(sib * 60, 180) });
+    } else if (gel.classList && gel.classList.contains("site-footer")) {
+      addManaged(gel, "footer", { anim: "panels" });
     } else {
-      addManaged(gel, "block", {});
+      addManaged(gel, "block", { anim: "rise" });
     }
   }
 
@@ -224,6 +294,16 @@
     var fill = document.createElement("i");
     fill.className = "bx-fill";
     box.appendChild(fill);
+    var fill2 = null;
+    if (m.anim === "panels") {
+      // Two placeholder panels (top / bottom halves) that slide in
+      // and meet at the seam; the box clips them while they travel.
+      box.className = "bx-box bx-panels";
+      fill.className = "bx-fill bx-half-t";
+      fill2 = document.createElement("i");
+      fill2.className = "bx-fill bx-half-b";
+      box.appendChild(fill2);
+    }
     var handles = [];
     var positions = ["tl", "tr", "bl", "br"];
     for (var i = 0; i < positions.length; i++) {
@@ -238,6 +318,7 @@
     layer.appendChild(box);
     m.box = box;
     m.fill = fill;
+    m.fill2 = fill2;
     m.handles = handles;
     m.badge = badge;
     return box;
@@ -274,17 +355,40 @@
     var box = ensureBox(m);
     box.style.display = "block";
 
-    // Drag: the box spawns 0x0 at the element's seeded corner and its
-    // far corner travels the diagonal to the opposite corner under
-    // easeInOut; width and height grow together from the spawn
-    // corner, so the box's on-screen origin depends on the corner:
-    // anchored at left/top for a left/top spawn, pulled back from
-    // the element's right/bottom edge for a right/bottom spawn.
+    // The assembly motion, per grammar (v12). All four run on the
+    // same eased drag-phase clock `e`; they differ only in how the
+    // box and its placeholder travel during that phase.
     var e = easeInOut(clamp(p / DRAG_END, 0, 1));
-    var bw = r.width * e;
-    var bh = r.height * e;
-    var bx = m.sx === 0 ? r.left : r.left + r.width - bw;
-    var by = m.sy === 0 ? r.top : r.top + r.height - bh;
+    var bw, bh, bx, by;
+    if (m.anim === "panels") {
+      // The outline stands at full size; the two placeholder panels
+      // slide in from above and below and meet at the middle seam.
+      bw = r.width; bh = r.height; bx = r.left; by = r.top;
+      m.fill.style.transform = "translateY(" + (-(1 - e) * 100).toFixed(1) + "%)";
+      if (m.fill2) m.fill2.style.transform = "translateY(" + ((1 - e) * 100).toFixed(1) + "%)";
+    } else if (m.anim === "rise") {
+      // A full-size box starts one step below the element and rises
+      // into place — pieces stacking into their slots.
+      bw = r.width; bh = r.height; bx = r.left;
+      by = r.top + (1 - e) * 26;
+    } else if (m.anim === "draw") {
+      // The box sweeps horizontally at full height from the seeded
+      // side, its leading edge drawing across the element.
+      bw = r.width * e; bh = r.height;
+      bx = m.sx === 0 ? r.left : r.left + r.width - bw;
+      by = r.top;
+    } else {
+      // Drag (the original): the box spawns 0x0 at the element's
+      // seeded corner and its far corner travels the diagonal to
+      // the opposite corner; width and height grow together from
+      // the spawn corner, so the box's on-screen origin depends on
+      // the corner: anchored at left/top for a left/top spawn,
+      // pulled back from the element's right/bottom edge for a
+      // right/bottom spawn.
+      bw = r.width * e; bh = r.height * e;
+      bx = m.sx === 0 ? r.left : r.left + r.width - bw;
+      by = m.sy === 0 ? r.top : r.top + r.height - bh;
+    }
     box.style.transform = "translate(" + bx.toFixed(1) + "px," + by.toFixed(1) + "px)";
     box.style.width = bw.toFixed(1) + "px";
     box.style.height = bh.toFixed(1) + "px";
@@ -294,6 +398,7 @@
     var cr = easeOut(clamp((p - HOLD_END) / (MAT_END - HOLD_END), 0, 1));
     m.el.style.opacity = cr.toFixed(3);
     m.fill.style.opacity = (1 - cr).toFixed(3);
+    if (m.fill2) m.fill2.style.opacity = (1 - cr).toFixed(3);
 
     // Chrome (outline, handles, badge) holds through the build, then
     // fades over the last stretch.
@@ -464,6 +569,7 @@
           var t = m.box ? /translate\((-?[\d.]+)px,(-?[\d.]+)px\)/.exec(m.box.style.transform || "") : null;
           return {
             kind: m.kind,
+            anim: m.anim,
             dir: m.dir,
             phase: m.done ? "done" : (m.started ? "building" : "idle"),
             docTop: Math.round(m.docTop),
