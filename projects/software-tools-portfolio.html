@@ -6,15 +6,14 @@
 <title>Software Tools Portfolio — Eric Yang · Gomulonimbus</title>
 <meta name="description" content="I run a small product factory: census and audit tools for the platforms teams already use, produced by a repeatable pattern — intake gate, build, ground-truth drill, listing package, pre-registered kill clock. 100+ products so far.">
 <script>
-/* Pre-paint arming for the scroll-driven box build (build.js): hide
-   the managed elements until build.js applies the true scroll state,
-   so no first frame shows the finished page. Only arms when the
-   effect will run; the fallback timer restores the plain page if
-   build.js fails to load. */
+/* Pre-paint arming for the viewport-triggered box build (build.js, v12):
+   hide the managed elements until build.js sets the initial
+   pre-animation state, so no first frame shows the finished page.
+   Only arms when the effect will run; the fallback timer restores
+   the plain page if build.js fails to load. */
 (function () {
   try {
-    var ok = window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    var ok = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
     if (!ok) return;
     var d = document.documentElement;
     d.classList.add("bx");

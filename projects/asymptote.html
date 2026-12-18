@@ -6,15 +6,14 @@
 <title>Asymptote — Eric Yang · Gomulonimbus</title>
 <meta name="description" content="I'm building a factual timeline channel rendered in true 3D: one capability per video, every historical entry carrying a checkable source and passing an independent fact-check before render.">
 <script>
-/* Pre-paint arming for the scroll-driven box build (build.js): hide
-   the managed elements until build.js applies the true scroll state,
-   so no first frame shows the finished page. Only arms when the
-   effect will run; the fallback timer restores the plain page if
-   build.js fails to load. */
+/* Pre-paint arming for the viewport-triggered box build (build.js, v12):
+   hide the managed elements until build.js sets the initial
+   pre-animation state, so no first frame shows the finished page.
+   Only arms when the effect will run; the fallback timer restores
+   the plain page if build.js fails to load. */
 (function () {
   try {
-    var ok = window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
-      window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+    var ok = window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
     if (!ok) return;
     var d = document.documentElement;
     d.classList.add("bx");
