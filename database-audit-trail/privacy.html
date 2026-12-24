@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy — Database Audit Trail for Notion</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; line-height: 1.55; color: #1c1c1e; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 1.8rem; }
+  code { background: #f2f2f4; padding: 0.1em 0.3em; border-radius: 3px; }
+  footer { margin-top: 3rem; font-size: 0.9rem; color: #555; }
+</style>
+</head>
+<body>
+<h1>Privacy Policy — Database Audit Trail for Notion</h1>
+<p><strong>Publisher:</strong> Gomulonimbus<br>
+<strong>Product:</strong> Database Audit Trail for Notion, a Notion connection (integration)<br>
+<strong>Website:</strong> <a href="https://gomulonimbus.github.io">https://gomulonimbus.github.io</a></p>
+
+<h2>What the connection does</h2>
+<p>Database Audit Trail for Notion records an append-only change history for Notion databases you select. Every property change is recorded with the page id, the property, the before value, the after value, the actor, and the timestamp. When the Notion API cannot supply a before-value, the event is stamped BEFORE-VALUE-UNAVAILABLE — it is never reconstructed or guessed.</p>
+
+<h2>Read-only access</h2>
+<p>The connection is <strong>read-only</strong> on the databases it audits. It accesses Notion data only through the documented Notion API, using the capabilities granted when the connection is installed. The audit view is read-only, and the connection never writes back to audited databases: it never creates, edits, or deletes pages, properties, or any other workspace content.</p>
+
+<h2>Data the connection processes</h2>
+<p>For each database you select for auditing, the connection reads page property values so it can detect changes. A recorded change event contains:</p>
+<ul>
+  <li>The page id and the name of the property that changed;</li>
+  <li>The before value and the after value of that property;</li>
+  <li>The actor — the Notion user who made the change, as reported by the Notion API;</li>
+  <li>The timestamp of the change, and the capture rule that produced the event.</li>
+</ul>
+
+<h2>Storage</h2>
+<p>Change events are stored in the connection's append-only event store so the audit trail can be displayed in the read-only audit view. Events are never edited or deleted by the connection, including by its own sync retries. Gomulonimbus does not sell, rent, or share audit data with third parties, and does not use audit data for advertising.</p>
+
+<h2>Cookies and tracking</h2>
+<p>The connection does not set advertising or cross-site tracking cookies.</p>
+
+<h2>Billing data</h2>
+<p>Paid subscriptions are billed by Gomulonimbus through Stripe. Payment details are provided to and processed by Stripe under Stripe's own privacy policy; Gomulonimbus does not receive or store full payment card numbers.</p>
+
+<h2>Data provided by Notion</h2>
+<p>Use of data obtained through the Notion API is also governed by Notion's own terms and privacy policy. Gomulonimbus accesses that data only as permitted by the Notion developer terms and the capabilities the installing workspace grants.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, the updated version will be published at this page's URL and will apply from the date it is posted.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy or the connection's data handling: <a href="mailto:gomulonimbus@gmail.com">gomulonimbus@gmail.com</a></p>
+</body>
+</html>
